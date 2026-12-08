@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Profil membre - CONNECTA</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #f0f4f1;
+    color: #222;
+}
+
+header {
+    background: #16834a;
+    color: white;
+    padding: 18px;
+    text-align: center;
+}
+
+nav {
+    background: white;
+    padding: 14px;
+    text-align: center;
+}
+
+nav a {
+    color: #16834a;
+    text-decoration: none;
+    margin: 0 10px;
+    font-weight: bold;
+}
+
+.profil {
+    max-width: 550px;
+    margin: 25px auto;
+    padding: 25px;
+    background: white;
+    border-radius: 15px;
+    text-align: center;
+    box-shadow: 0 3px 15px #00000010;
+}
+
+.avatar {
+    width: 125px;
+    height: 125px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 4px solid #16834a;
+    background: #ddd;
+}
+
+button {
+    background: #16834a;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 12px 22px;
+    margin: 10px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+button:disabled {
+    opacity: .6;
+    cursor: wait;
+}
+
+.statistiques {
+    display: flex;
+    justify-content: center;
+    gap: 35px;
+    margin: 20px 0;
+}
+
+.statistiques button {
+    background: #f0f4f1;
+    color: #16834a;
+    padding: 10px 15px;
+}
+
+.statistiques strong {
+    display: block;
+    font-size: 22px;
+}
+
+.publication {
+    background: white;
+    padding: 16px;
+    margin: 15px auto;
+    max-width: 550px;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px #00000010;
+    overflow-wrap: anywhere;
+    text-align: left;
+}
+
+.publication img {
+    width: 100%;
+    max-height: 400px;
+    object-fit: contain;
+    margin-top: 10px;
+}
+
+#message {
+    font-weight: bold;
+    margin: 15px;
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>CONNECTA</h1>
+    <p>Profil d'un membre</p>
+</header>
+
+<nav>
+    <a href="feed.html">Accueil</a>
+    <a href="profil.html">Mon profil</a>
+    <a href="message.html">Messages</a>
+</nav>
+
+<div class="profil">
+
+    <img id="avatar" class="avatar"
+         src="https://placehold.co/125x125?text=Photo"
+         alt="Photo du membre">
+
+    <h2 id="nom">Chargement...</h2>
+    <p id="pseudo"></p>
+    <p id="bio"></p>
+
+    <div class="statistiques">
+        <button type="button" id="voirAbonnes">
+            <strong id="nombreAbonnes">0</strong>
+            Abonnés
+        </button>
+
+        <button type="button" id="voirAbonnements">
+            <strong id="nombreAbonnements">0</strong>
+            Abonnements
+        </button>
+    </div>
+
+    <button id="boutonSuivre" type="button" hidden>
+        S'abonner
+    </button>
+
+    <p id="message">Chargement du profil...</p>
+
+</div>
+
+<h2 style="text-align:center;">Publications</h2>
+
+<div id="publications"></div>
+
+<script>
+const SUPABASE_URL = "https://apngyvwcmxemynrlozmf.supabase.co";
+const SUPABASE_KEY = "sb_publishable_vQvX-SZQcRbz2GnWOQHKig_Yu3TQIfA";
+
+const supabaseClient = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
+
+let utilisateur = null;
+let membreId = null;
+let estAbonne = false;
+
+function afficherMessage(texte, erreur = false) {
+    const element = document.getElementById("message");
+    element.textContent = texte;
+    element.style.color = erreur ? "#c62828" : "#16834a";
+}
+
+async function chargerProfil() {
+    try {
+        const { data: sessionData, error: sessionError } =
+            await supabaseClient.auth.getSession();
+
+        if (sessionError) throw sessionError;
+
+        utilisateur = sessionData.session?.user;
+
+        if (!utilisateur) {
+            afficherMessage("Connecte-toi pour voir ce profil.", true);
+            return;
+        }
+
+        const parametres = new URLSearchParams(window.location.search);
+        membreId = parametres.get("id");
+
+        if (!membreId) {
+            afficherMessage("Aucun membre sélectionné.", true);
+            return;
+        }
+
+        const { data: profil, error } = await supabaseClient
+            .from("profiles")
+            .select("id, username, full_name, bio, avatar_url")
+            .eq("id", membreId)
+            .maybeSingle();
+
+        if (error) throw error;
+
+        if (!profil) {
+            afficherMessage("Ce profil est introuvable.", true);
+            return;
+        }
+
+        document.getElementById("nom").textContent =
+            profil.full_name || "Membre CONNECTA";
+
+        document.getElementById("pseudo").textContent =
+            profil.username ? "@" + profil.username : "";
+
+        document.getElementById("bio").textContent =
+            profil.bio || "Bienvenue sur CONNECTA !";
+
+        if (profil.avatar_url) {
+            document.getElementById("avatar").src = profil.avatar_url;
+        }
+
+        if (utilisateur.id !== membreId) {
+            document.getElementById("boutonSuivre").hidden = false;
+            await verifierAbonnement();
+        }
+
+        await chargerStatistiques();
+        await chargerPublications();
+
+        afficherMessage("Profil chargé avec succès !");
+    } catch (error) {
+        afficherMessage("Erreur : " + error.message, true);
+    }
+}
+
+async function verifierAbonnement() {
+    const { data, error } = await supabaseClient
+        .from("follows")
+        .select("follower_id")
+        .eq("follower_id", utilisateur.id)
+        .eq("following_id", membreId)
+        .maybeSingle();
+
+    if (error) throw error;
+
+    estAbonne = !!data;
+    actualiserBouton();
+}
+
+function actualiserBouton() {
+    const bouton = document.getElementById("boutonSuivre");
+
+    bouton.textContent = estAbonne
+        ? "Se désabonner"
+        : "S'abonner";
+
+    bouton.style.background = estAbonne ? "#555" : "#16834a";
+}
+
+document.getElementById("boutonSuivre").addEventListener("click", async () => {
+    const bouton = document.getElementById("boutonSuivre");
+    bouton.disabled = true;
+
+    try {
+        if (estAbonne) {
+            const { error } = await supabaseClient
+                .from("follows")
+                .delete()
+                .eq("follower_id", utilisateur.id)
+                .eq("following_id", membreId);
+
+            if (error) throw error;
+
+            estAbonne = false;
+        } else {
+            const { error } = await supabaseClient
+                .from("follows")
+                .insert({
+                    follower_id: utilisateur.id,
+                    following_id: membreId
+                });
+
+            if (error) throw error;
+
+            estAbonne = true;
+        }
+
+        actualiserBouton();
+        await chargerStatistiques();
+
+        afficherMessage(
+            estAbonne
+                ? "Tu es maintenant abonné à ce membre !"
+                : "Tu ne suis plus ce membre."
+        );
+
+    } catch (error) {
+        afficherMessage("Erreur : " + error.message, true);
+    } finally {
+        bouton.disabled = false;
+    }
+});
+
+async function chargerStatistiques() {
+    const { count: abonnes, error: erreurAbonnes } =
+        await supabaseClient
+            .from("follows")
+            .select("*", { count: "exact", head: true })
+            .eq("following_id", membreId);
+
+    if (erreurAbonnes) throw erreurAbonnes;
+
+    const { count: abonnements, error: erreurAbonnements } =
+        await supabaseClient
+            .from("follows")
+            .select("*", { count: "exact", head: true })
+            .eq("follower_id", membreId);
+
+    if (erreurAbonnements) throw erreurAbonnements;
+
+    document.getElementById("nombreAbonnes").textContent = abonnes ?? 0;
+    document.getElementById("nombreAbonnements").textContent =
+        abonnements ?? 0;
+}
+
+document.getElementById("voirAbonnes").addEventListener("click", () => {
+    afficherMessage("Liste des abonnés : cette fonction sera ajoutée ensuite.");
+});
+
+document.getElementById("voirAbonnements").addEventListener("click", () => {
+    afficherMessage("Liste des abonnements : cette fonction sera ajoutée ensuite.");
+});
+
+async function chargerPublications() {
+    const conteneur = document.getElementById("publications");
+    conteneur.innerHTML = "";
+
+    const { data, error } = await supabaseClient
+        .from("posts")
+        .select("id, user_id, content, image, created_at")
+        .eq("user_id", membreId)
+        .order("created_at", { ascending: false });
+
+    if (error) throw error;
+
+    if (!data || data.length === 0) {
+        conteneur.textContent = "Ce membre n'a pas encore publié.";
+        return;
+    }
+
+    data.forEach(post => {
+        const carte = document.createElement("div");
+        carte.className = "publication";
+
+        const texte = document.createElement("p");
+        texte.textContent = post.content || "";
+        carte.appendChild(texte);
+
+        if (post.image) {
+            const image = document.createElement("img");
+            image.src = post.image;
+            image.alt = "Photo publiée";
+            carte.appendChild(image);
+        }
+
+        const date = document.createElement("small");
+        date.textContent = new Date(post.created_at).toLocaleString("fr-FR");
+        carte.appendChild(date);
+
+        conteneur.appendChild(carte);
+    });
+}
+
+chargerProfil();
+</script>
+
+</body>
+</html>

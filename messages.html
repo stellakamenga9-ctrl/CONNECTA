@@ -1,0 +1,340 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Messages - CONNECTA</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f0f2f5;
+            color: #222;
+        }
+
+        header {
+            background: #1769e0;
+            color: white;
+            padding: 18px 25px;
+            font-size: 25px;
+            font-weight: bold;
+        }
+
+        .container {
+            display: flex;
+            max-width: 1100px;
+            height: 80vh;
+            margin: 30px auto;
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 2px 12px #00000015;
+        }
+
+        .contacts {
+            width: 35%;
+            border-right: 1px solid #ddd;
+            padding: 20px;
+        }
+
+        .contacts h2 {
+            margin-top: 0;
+        }
+
+        .contact {
+            padding: 15px;
+            border-radius: 10px;
+            cursor: pointer;
+            margin-bottom: 8px;
+            background: #f5f7fa;
+        }
+
+        .contact:hover {
+            background: #e4edff;
+        }
+
+        .chat {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .chat-header {
+            padding: 20px;
+            border-bottom: 1px solid #ddd;
+            font-weight: bold;
+        }
+
+        .messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        .bubble {
+            background: #e8e8e8;
+            padding: 12px 16px;
+            border-radius: 15px;
+            margin-bottom: 12px;
+            max-width: 75%;
+            width: fit-content;
+        }
+
+        .mine {
+            background: #1769e0;
+            color: white;
+            margin-left: auto;
+        }
+
+        .send {
+            display: flex;
+            padding: 15px;
+            border-top: 1px solid #ddd;
+            gap: 10px;
+        }
+
+        .send input {
+            flex: 1;
+            padding: 13px;
+            border: 1px solid #ccc;
+            border-radius: 25px;
+            outline: none;
+        }
+
+        .send button {
+            background: #1769e0;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 25px;
+            cursor: pointer;
+        }.photo {
+    width: 45px;
+    height: 45px;
+    border-radius: 50%;
+    object-fit: cover;
+    vertical-align: middle;
+    margin-right: 10px;
+}
+
+.contact small {
+    display: block;
+    margin-left: 60px;
+    color: #168a48;
+    font-size: 12px;
+}
+    
+    .statut {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    margin-left: 5px;
+}
+
+.enligne {
+    background: #20c56b;
+}
+
+.horsligne {
+    background: #999;
+}</style>
+</head>
+
+<body>
+
+<header>CONNECTA 💬</header>
+
+<div class="container">
+
+    <aside class="contacts">
+        <h2>Messages</h2>
+        <input
+    type="text"
+    id="rechercheContact"
+    placeholder="Rechercher un contact..."
+    oninput="filtrerContacts()"
+>
+
+    
+<div class="contact" onclick="choisirContact('Sarah')">
+    <img src="https://i.pravatar.cc/100?img=47" class="photo">
+    Sarah
+    <span class="statut enligne"></span>
+    <small>En ligne</small>
+</div>
+
+<div class="contact" onclick="choisirContact('David')">
+    <img src="https://i.pravatar.cc/100?img=12" class="photo">
+    David
+    <span class="statut enligne"></span>
+    <small>En ligne</small>
+</div>
+
+<div class="contact" onclick="choisirContact('Marie')">
+    <img src="https://i.pravatar.cc/100?img=44" class="photo">
+    Marie
+    <span class="statut horsligne"></span>
+    <small>Hors ligne</small>
+</div>
+
+</div>
+        </div>
+    </aside>
+
+    <main class="chat">
+
+    <div class="chat-header" id="nomContact">
+    <img id="photoContact"
+         src="https://i.pravatar.cc/100?img=47"
+         class="photo">
+    Sarah
+</div>
+
+        <div class="messages" id="zoneMessages">
+            <div class="bubble">Bonjour ! Bienvenue sur CONNECTA 😊</div>
+            <div class="bubble mine">Merci ! Heureux de te retrouver.</div>
+        </div>
+
+        <div class="send">
+            <input id="messageInput"
+                   type="text"
+                   placeholder="Écrire un message...">
+
+            <button onclick="envoyerMessage()">Envoyer</button>
+        </div>
+
+    </main>
+</div>
+
+<script>
+
+const conversations = {
+    Sarah: [
+        { texte: "Bonjour ! Bienvenue sur CONNECTA 😊", moi: false },
+        { texte: "Merci ! Heureux de te retrouver.", moi: true }
+    ],
+    David: [
+        { texte: "Salut ! Comment vas-tu ?", moi: false }
+    ],
+    Marie: [
+        { texte: "Coucou ! Ça fait longtemps ❤️", moi: false }
+    ]
+};
+
+let contactActuel = "Sarah";const photos = {
+    Sarah: "https://i.pravatar.cc/100?img=47",
+    David: "https://i.pravatar.cc/100?img=12",
+    Marie: "https://i.pravatar.cc/100?img=44"
+};
+
+document.getElementById("photoContact").src = photos[nom];
+
+const sauvegarde = localStorage.getItem("connecta_messages");
+
+if (sauvegarde) {
+    Object.assign(conversations, JSON.parse(sauvegarde));
+}
+
+function afficherMessages() {
+    const zone = document.getElementById("zoneMessages");
+    zone.innerHTML = "";
+
+    conversations[contactActuel].forEach(msg => {
+        const bulle = document.createElement("div");
+        bulle.className = msg.moi ? "bubble mine" : "bubble";
+
+        const texte = document.createElement("div");
+        texte.textContent = msg.texte;
+
+        const heure = document.createElement("small");
+        heure.textContent = msg.heure || "";
+
+if (msg.moi) {
+    heure.textContent += " ✓✓";
+}
+        heure.style.display = "block";
+        heure.style.textAlign = "right";
+        heure.style.fontSize = "10px";
+        heure.style.marginTop = "5px";
+        heure.style.opacity = "0.7";
+
+        bulle.appendChild(texte);
+        bulle.appendChild(heure);
+
+        zone.appendChild(bulle);
+    });
+
+    zone.scrollTop = zone.scrollHeight;
+}
+
+function choisirContact(nom) {
+    contactActuel = nom;
+
+    const photos = {
+        Sarah: "https://i.pravatar.cc/100?img=47",
+        David: "https://i.pravatar.cc/100?img=12",
+        Marie: "https://i.pravatar.cc/100?img=44"
+    };
+
+    document.getElementById("nomContact").innerHTML =
+        '<img id="photoContact" class="photo" src="' +
+        photos[nom] + '"> ' + nom;
+
+    afficherMessages();
+}
+
+
+function envoyerMessage() {
+    const input = document.getElementById("messageInput");
+    const texte = input.value.trim();
+
+    if (texte === "") return;
+
+    const heure = new Date().toLocaleTimeString("fr-FR", {
+        hour: "2-digit",
+        minute: "2-digit"
+    });
+
+    conversations[contactActuel].push({
+        texte: texte,
+        moi: true,
+        heure: heure
+    });
+
+    localStorage.setItem(
+        "connecta_messages",
+        JSON.stringify(conversations)
+    );
+
+    input.value = "";
+    afficherMessages();
+}
+
+afficherMessages();
+function filtrerContacts() {
+    const recherche = document
+        .getElementById("rechercheContact")
+        .value.toLowerCase();
+
+    const contacts = document.querySelectorAll(".contact");
+
+    contacts.forEach(contact => {
+        const nom = contact.textContent.toLowerCase();
+
+        contact.style.display = nom.includes(recherche)
+            ? "block"
+            : "none";
+    });
+}
+
+</script>
+
+</body>
+</html>

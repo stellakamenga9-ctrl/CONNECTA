@@ -1,0 +1,305 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mon profil - CONNECTA</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #f0f4f1;
+    color: #222;
+}
+
+header {
+    background: #16834a;
+    color: white;
+    padding: 18px;
+    text-align: center;
+}
+
+nav {
+    background: white;
+    padding: 14px;
+    text-align: center;
+}
+
+nav a {
+    color: #16834a;
+    text-decoration: none;
+    margin: 0 10px;
+    font-weight: bold;
+}
+
+.profil {
+    max-width: 550px;
+    margin: 25px auto;
+    padding: 25px;
+    background: white;
+    border-radius: 15px;
+    text-align: center;
+    box-shadow: 0 3px 15px #00000010;
+}
+
+.avatar {
+    width: 125px;
+    height: 125px;
+    border-radius: 50%;
+    object-fit: cover;
+    background: #ddd;
+    border: 4px solid #16834a;
+}
+
+input, textarea {
+    width: 100%;
+    padding: 12px;
+    margin: 10px 0;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+}
+
+textarea {
+    min-height: 100px;
+    resize: vertical;
+}
+
+button {
+    background: #16834a;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 13px 20px;
+    margin: 8px 0;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+button:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+
+#message {
+    font-weight: bold;
+    margin-top: 15px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>CONNECTA</h1>
+    <p>Mon espace personnel</p>
+</header>
+
+<nav>
+    <a href="feed.html">Accueil</a>
+    <a href="profil.html">Mon profil</a>
+    <a href="message.html">Messages</a>
+    <a href="live.html">Direct</a>
+</nav>
+
+<div class="profil">
+
+    <img id="avatar"
+         class="avatar"
+         src="https://placehold.co/125x125?text=Photo"
+         alt="Photo de profil">
+
+    <h2 id="nomAffiche">Mon profil</h2>
+    <p id="pseudoAffiche">@monpseudo</p>
+    <p id="bioAffiche">Bienvenue sur CONNECTA !</p>
+
+    <hr>
+
+    <h3>Modifier mon profil</h3>
+
+    <input id="nom" placeholder="Nom et prénom">
+
+    <input id="pseudo" placeholder="Nom d'utilisateur">
+
+    <textarea id="bio" placeholder="Présente-toi aux autres membres"></textarea>
+
+    <label>Choisir ma photo de profil</label>
+    <input type="file" id="photo" accept="image/*">
+
+    <button id="enregistrer" onclick="modifierProfil()">
+        Enregistrer mon profil
+    </button>
+
+    <p id="message"></p>
+
+</div>
+
+<script>
+const SUPABASE_URL = "https://apngyvwcmxemynrlozmf.supabase.co";
+const SUPABASE_KEY = "sb_publishable_vQvX-SZQcRbz2GnWOQHKig_Yu3TQIfA";
+
+const supabaseClient = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
+
+let utilisateur = null;
+let photoActuelle = null;
+
+function afficherMessage(texte, erreur = false) {
+    const message = document.getElementById("message");
+    message.textContent = texte;
+    message.style.color = erreur ? "#c62828" : "#16834a";
+}
+
+async function chargerProfil() {
+    afficherMessage("Chargement de ton profil...");
+
+    const { data: sessionData, error: sessionError } =
+        await supabaseClient.auth.getSession();
+
+    utilisateur = sessionData.session?.user;
+
+    if (sessionError || !utilisateur) {
+        afficherMessage("Connecte-toi pour accéder à ton profil.", true);
+        return;
+    }
+
+    const { data, error } = await supabaseClient
+        .from("profiles")
+        .select("username, full_name, bio, avatar_url")
+        .eq("id", utilisateur.id)
+        .maybeSingle();
+
+    if (error) {
+        afficherMessage("Impossible de charger le profil : " + error.message, true);
+        return;
+    }
+
+    if (!data) {
+        afficherMessage("Profil introuvable. Contacte-nous pour vérifier ton compte.", true);
+        return;
+    }
+
+    document.getElementById("nom").value = data.full_name || "";
+    document.getElementById("pseudo").value = data.username || "";
+    document.getElementById("bio").value = data.bio || "";
+
+    document.getElementById("nomAffiche").textContent =
+        data.full_name || "Mon profil";
+
+    document.getElementById("pseudoAffiche").textContent =
+        data.username ? "@" + data.username : "@monpseudo";
+
+    document.getElementById("bioAffiche").textContent =
+        data.bio || "Bienvenue sur CONNECTA !";
+
+    photoActuelle = data.avatar_url;
+
+    if (photoActuelle) {
+        document.getElementById("avatar").src = photoActuelle;
+    }
+
+    afficherMessage("Ton profil est chargé !");
+}
+
+async function modifierProfil() {
+    if (!utilisateur) {
+        afficherMessage("Tu dois être connecté.", true);
+        return;
+    }
+
+    const nom = document.getElementById("nom").value.trim();
+    const pseudo = document.getElementById("pseudo").value.trim().replace(/^@/, "");
+    const bio = document.getElementById("bio").value.trim();
+    const fichier = document.getElementById("photo").files[0];
+
+    if (!nom || !pseudo) {
+        afficherMessage("Entre ton nom et ton nom d'utilisateur.", true);
+        return;
+    }
+
+    if (fichier && !fichier.type.startsWith("image/")) {
+        afficherMessage("Choisis un fichier image valide.", true);
+        return;
+    }
+
+    if (fichier && fichier.size > 5 * 1024 * 1024) {
+        afficherMessage("La photo doit faire moins de 5 Mo.", true);
+        return;
+    }
+
+    const bouton = document.getElementById("enregistrer");
+    bouton.disabled = true;
+    bouton.textContent = "Enregistrement...";
+    afficherMessage("Enregistrement de ton profil...");
+
+    try {
+        let nouvellePhoto = photoActuelle;
+
+        if (fichier) {
+            const extension = fichier.name.split(".").pop().toLowerCase();
+            const nomFichier = utilisateur.id + "/avatar_" +
+                Date.now() + "." + extension;
+
+            const { error: uploadError } = await supabaseClient
+                .storage
+                .from("photos")
+                .upload(nomFichier, fichier, {
+                    upsert: false,
+                    contentType: fichier.type
+                });
+
+            if (uploadError) throw uploadError;
+
+            const { data: imageData } = supabaseClient
+                .storage
+                .from("photos")
+                .getPublicUrl(nomFichier);
+
+            nouvellePhoto = imageData.publicUrl;
+        }
+
+        const { error } = await supabaseClient
+            .from("profiles")
+            .update({
+                full_name: nom,
+                username: pseudo,
+                bio: bio,
+                avatar_url: nouvellePhoto
+            })
+            .eq("id", utilisateur.id);
+
+        if (error) throw error;
+
+        photoActuelle = nouvellePhoto;
+
+        document.getElementById("nomAffiche").textContent = nom;
+        document.getElementById("pseudoAffiche").textContent = "@" + pseudo;
+        document.getElementById("bioAffiche").textContent =
+            bio || "Bienvenue sur CONNECTA !";
+
+        if (nouvellePhoto) {
+            document.getElementById("avatar").src = nouvellePhoto;
+        }
+
+        document.getElementById("photo").value = "";
+        afficherMessage("Ton profil a bien été enregistré ! ❤️");
+
+    } catch (error) {
+        afficherMessage("Erreur : " + error.message, true);
+    } finally {
+        bouton.disabled = false;
+        bouton.textContent = "Enregistrer mon profil";
+    }
+}
+
+chargerProfil();
+</script>
+
+</body>
+</html>
