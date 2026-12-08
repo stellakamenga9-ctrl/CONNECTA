@@ -101,8 +101,8 @@ button:disabled {
 
 <nav>
     <a href="feed.html">Accueil</a>
-    <a href="profil.html">Mon profil</a>
-    <a href="message.html">Messages</a>
+    <a href="profile.html">Mon profil</a>
+    <a href="messages.html">Messages</a>
     <a href="live.html">Direct</a>
 </nav>
 
@@ -157,54 +157,58 @@ function afficherMessage(texte, erreur = false) {
 }
 
 async function chargerProfil() {
-    afficherMessage("Chargement de ton profil...");
+    try {
+        afficherMessage("Chargement de ton profil...");
 
-    const { data: sessionData, error: sessionError } =
-        await supabaseClient.auth.getSession();
+        const { data: sessionData, error: sessionError } =
+            await supabaseClient.auth.getSession();
 
-    utilisateur = sessionData.session?.user;
+        if (sessionError) throw sessionError;
 
-    if (sessionError || !utilisateur) {
-        afficherMessage("Connecte-toi pour accéder à ton profil.", true);
-        return;
+        utilisateur = sessionData.session?.user;
+
+        if (!utilisateur) {
+            afficherMessage("Connecte-toi pour accéder à ton profil.", true);
+            return;
+        }
+
+        const { data, error } = await supabaseClient
+            .from("profiles")
+            .select("username, full_name, bio, avatar_url")
+            .eq("id", utilisateur.id)
+            .maybeSingle();
+
+        if (error) throw error;
+
+        if (!data) {
+            afficherMessage("Profil introuvable. Vérifions ton compte.", true);
+            return;
+        }
+
+        document.getElementById("nom").value = data.full_name || "";
+        document.getElementById("pseudo").value = data.username || "";
+        document.getElementById("bio").value = data.bio || "";
+
+        document.getElementById("nomAffiche").textContent =
+            data.full_name || "Mon profil";
+
+        document.getElementById("pseudoAffiche").textContent =
+            data.username ? "@" + data.username : "@monpseudo";
+
+        document.getElementById("bioAffiche").textContent =
+            data.bio || "Bienvenue sur CONNECTA !";
+
+        photoActuelle = data.avatar_url;
+
+        if (photoActuelle) {
+            document.getElementById("avatar").src = photoActuelle;
+        }
+
+        afficherMessage("Ton profil est chargé !");
+
+    } catch (error) {
+        afficherMessage("Erreur : " + error.message, true);
     }
-
-    const { data, error } = await supabaseClient
-        .from("profiles")
-        .select("username, full_name, bio, avatar_url")
-        .eq("id", utilisateur.id)
-        .maybeSingle();
-
-    if (error) {
-        afficherMessage("Impossible de charger le profil : " + error.message, true);
-        return;
-    }
-
-    if (!data) {
-        afficherMessage("Profil introuvable. Contacte-nous pour vérifier ton compte.", true);
-        return;
-    }
-
-    document.getElementById("nom").value = data.full_name || "";
-    document.getElementById("pseudo").value = data.username || "";
-    document.getElementById("bio").value = data.bio || "";
-
-    document.getElementById("nomAffiche").textContent =
-        data.full_name || "Mon profil";
-
-    document.getElementById("pseudoAffiche").textContent =
-        data.username ? "@" + data.username : "@monpseudo";
-
-    document.getElementById("bioAffiche").textContent =
-        data.bio || "Bienvenue sur CONNECTA !";
-
-    photoActuelle = data.avatar_url;
-
-    if (photoActuelle) {
-        document.getElementById("avatar").src = photoActuelle;
-    }
-
-    afficherMessage("Ton profil est chargé !");
 }
 
 async function modifierProfil() {
