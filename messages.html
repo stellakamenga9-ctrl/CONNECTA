@@ -2,338 +2,556 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Messages - CONNECTA</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Messages - CONNECTA</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
-    <style>
-        * {
-            box-sizing: border-box;
-        }
+<style>
+* { box-sizing: border-box; }
 
-        body {
-            margin: 0;
-            font-family: Arial, sans-serif;
-            background: #f0f2f5;
-            color: #222;
-        }
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #f0f2f5;
+    color: #222;
+}
 
-        header {
-            background: #1769e0;
-            color: white;
-            padding: 18px 25px;
-            font-size: 25px;
-            font-weight: bold;
-        }
+header {
+    background: #16834a;
+    color: white;
+    padding: 18px;
+    text-align: center;
+}
 
-        .container {
-            display: flex;
-            max-width: 1100px;
-            height: 80vh;
-            margin: 30px auto;
-            background: white;
-            border-radius: 12px;
-            overflow: hidden;
-            box-shadow: 0 2px 12px #00000015;
-        }
+nav {
+    background: white;
+    padding: 14px;
+    text-align: center;
+}
 
-        .contacts {
-            width: 35%;
-            border-right: 1px solid #ddd;
-            padding: 20px;
-        }
+nav a {
+    color: #16834a;
+    text-decoration: none;
+    margin: 0 10px;
+    font-weight: bold;
+}
 
-        .contacts h2 {
-            margin-top: 0;
-        }
+.container {
+    display: flex;
+    max-width: 1100px;
+    height: 75vh;
+    min-height: 450px;
+    margin: 25px auto;
+    background: white;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 2px 12px #00000015;
+}
 
-        .contact {
-            padding: 15px;
-            border-radius: 10px;
-            cursor: pointer;
-            margin-bottom: 8px;
-            background: #f5f7fa;
-        }
+.contacts {
+    width: 35%;
+    min-width: 230px;
+    border-right: 1px solid #ddd;
+    padding: 15px;
+    overflow-y: auto;
+}
 
-        .contact:hover {
-            background: #e4edff;
-        }
+.contacts h2 {
+    margin-top: 0;
+}
 
-        .chat {
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-        }
+#rechercheContact {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #ddd;
+    border-radius: 20px;
+    margin-bottom: 15px;
+}
 
-        .chat-header {
-            padding: 20px;
-            border-bottom: 1px solid #ddd;
-            font-weight: bold;
-        }
+.contact {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px;
+    border-radius: 10px;
+    cursor: pointer;
+    margin-bottom: 7px;
+    background: #f5f7fa;
+}
 
-        .messages {
-            flex: 1;
-            padding: 20px;
-            overflow-y: auto;
-        }
+.contact:hover,
+.contact.actif {
+    background: #e1f3e8;
+}
 
-        .bubble {
-            background: #e8e8e8;
-            padding: 12px 16px;
-            border-radius: 15px;
-            margin-bottom: 12px;
-            max-width: 75%;
-            width: fit-content;
-        }
-
-        .mine {
-            background: #1769e0;
-            color: white;
-            margin-left: auto;
-        }
-
-        .send {
-            display: flex;
-            padding: 15px;
-            border-top: 1px solid #ddd;
-            gap: 10px;
-        }
-
-        .send input {
-            flex: 1;
-            padding: 13px;
-            border: 1px solid #ccc;
-            border-radius: 25px;
-            outline: none;
-        }
-
-        .send button {
-            background: #1769e0;
-            color: white;
-            border: none;
-            padding: 12px 20px;
-            border-radius: 25px;
-            cursor: pointer;
-        }.photo {
+.photo {
     width: 45px;
     height: 45px;
     border-radius: 50%;
     object-fit: cover;
-    vertical-align: middle;
-    margin-right: 10px;
+    background: #ddd;
 }
 
-.contact small {
+.info-contact {
+    min-width: 0;
+}
+
+.info-contact strong {
     display: block;
-    margin-left: 60px;
-    color: #168a48;
-    font-size: 12px;
-}
-    
-    .statut {
-    display: inline-block;
-    width: 10px;
-    height: 10px;
-    border-radius: 50%;
-    margin-left: 5px;
+    overflow-wrap: anywhere;
 }
 
-.enligne {
-    background: #20c56b;
+.info-contact small {
+    color: #777;
 }
 
-.horsligne {
-    background: #999;
-}</style>
+.chat {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.chat-header {
+    padding: 15px;
+    border-bottom: 1px solid #ddd;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: bold;
+}
+
+.messages {
+    flex: 1;
+    padding: 20px;
+    overflow-y: auto;
+}
+
+.bubble {
+    background: #e8e8e8;
+    padding: 12px 15px;
+    border-radius: 15px;
+    margin-bottom: 12px;
+    max-width: 75%;
+    width: fit-content;
+    overflow-wrap: anywhere;
+}
+
+.mine {
+    background: #16834a;
+    color: white;
+    margin-left: auto;
+}
+
+.heure {
+    display: block;
+    text-align: right;
+    font-size: 10px;
+    margin-top: 5px;
+    opacity: .7;
+}
+
+.send {
+    display: flex;
+    padding: 15px;
+    border-top: 1px solid #ddd;
+    gap: 10px;
+}
+
+.send input {
+    flex: 1;
+    min-width: 0;
+    padding: 13px;
+    border: 1px solid #ccc;
+    border-radius: 25px;
+    outline: none;
+}
+
+.send button {
+    background: #16834a;
+    color: white;
+    border: none;
+    padding: 12px 20px;
+    border-radius: 25px;
+    cursor: pointer;
+}
+
+.send button:disabled {
+    opacity: .6;
+}
+
+#information {
+    padding: 15px;
+    text-align: center;
+    color: #16834a;
+}
+
+@media (max-width: 650px) {
+    .container {
+        height: 75vh;
+        margin: 10px;
+    }
+
+    .contacts {
+        width: 38%;
+        min-width: 115px;
+        padding: 8px;
+    }
+
+    .contact {
+        padding: 8px 4px;
+        gap: 5px;
+    }
+
+    .photo {
+        width: 35px;
+        height: 35px;
+    }
+
+    .info-contact small {
+        display: none;
+    }
+
+    .messages {
+        padding: 10px;
+    }
+
+    .bubble {
+        max-width: 90%;
+    }
+
+    .send {
+        padding: 8px;
+    }
+
+    .send button {
+        padding: 10px;
+    }
+
+    nav a {
+        margin: 0 5px;
+        font-size: 13px;
+    }
+}
+</style>
 </head>
 
 <body>
 
-<header>CONNECTA 💬</header>
+<header>
+    <h1>CONNECTA 💬</h1>
+    <p>Ta messagerie personnelle</p>
+</header>
+
+<nav>
+    <a href="feed.html">Accueil</a>
+    <a href="profile.html">Mon profil</a>
+    <a href="messages.html">Messages</a>
+    <a href="live.html">Direct</a>
+</nav>
 
 <div class="container">
 
     <aside class="contacts">
-        <h2>Messages</h2>
+        <h2>Mes contacts</h2>
+
         <input
-    type="text"
-    id="rechercheContact"
-    placeholder="Rechercher un contact..."
-    oninput="filtrerContacts()"
->
+            type="text"
+            id="rechercheContact"
+            placeholder="Rechercher un membre..."
+            oninput="filtrerContacts()"
+        >
 
-    
-<div class="contact" onclick="choisirContact('Sarah')">
-    <img src="https://i.pravatar.cc/100?img=47" class="photo">
-    Sarah
-    <span class="statut enligne"></span>
-    <small>En ligne</small>
-</div>
-
-<div class="contact" onclick="choisirContact('David')">
-    <img src="https://i.pravatar.cc/100?img=12" class="photo">
-    David
-    <span class="statut enligne"></span>
-    <small>En ligne</small>
-</div>
-
-<div class="contact" onclick="choisirContact('Marie')">
-    <img src="https://i.pravatar.cc/100?img=44" class="photo">
-    Marie
-    <span class="statut horsligne"></span>
-    <small>Hors ligne</small>
-</div>
-
-</div>
+        <div id="listeContacts">
+            Chargement des membres...
         </div>
     </aside>
 
     <main class="chat">
 
-    <div class="chat-header" id="nomContact">
-    <img id="photoContact"
-         src="https://i.pravatar.cc/100?img=47"
-         class="photo">
-    Sarah
-</div>
+        <div class="chat-header">
+            <img id="photoContact"
+                 class="photo"
+                 src="https://placehold.co/100x100?text=Photo"
+                 alt="Photo">
+
+            <span id="nomContact">Choisis un membre</span>
+        </div>
 
         <div class="messages" id="zoneMessages">
-            <div class="bubble">Bonjour ! Bienvenue sur CONNECTA 😊</div>
-            <div class="bubble mine">Merci ! Heureux de te retrouver.</div>
+            <p>Sélectionne un membre pour commencer une conversation.</p>
         </div>
 
         <div class="send">
-            <input id="messageInput"
-                   type="text"
-                   placeholder="Écrire un message...">
+            <input
+                id="messageInput"
+                type="text"
+                placeholder="Écrire un message..."
+                disabled
+            >
 
-            <button onclick="envoyerMessage()">Envoyer</button>
+            <button id="boutonEnvoyer"
+                    onclick="envoyerMessage()"
+                    disabled>
+                Envoyer
+            </button>
         </div>
 
     </main>
 </div>
 
+<p id="information">Connexion à CONNECTA...</p>
+
 <script>
+const SUPABASE_URL = "https://apngyvwcmxemynrlozmf.supabase.co";
+const SUPABASE_KEY = "sb_publishable_vQvX-SZQcRbz2GnWOQHKig_Yu3TQIfA";
 
-const conversations = {
-    Sarah: [
-        { texte: "Bonjour ! Bienvenue sur CONNECTA 😊", moi: false },
-        { texte: "Merci ! Heureux de te retrouver.", moi: true }
-    ],
-    David: [
-        { texte: "Salut ! Comment vas-tu ?", moi: false }
-    ],
-    Marie: [
-        { texte: "Coucou ! Ça fait longtemps ❤️", moi: false }
-    ]
-};
+const supabaseClient = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
 
-let contactActuel = "Sarah";const photos = {
-    Sarah: "https://i.pravatar.cc/100?img=47",
-    David: "https://i.pravatar.cc/100?img=12",
-    Marie: "https://i.pravatar.cc/100?img=44"
-};
+let utilisateur = null;
+let contacts = [];
+let contactActuel = null;
 
-document.getElementById("photoContact").src = photos[nom];
-
-const sauvegarde = localStorage.getItem("connecta_messages");
-
-if (sauvegarde) {
-    Object.assign(conversations, JSON.parse(sauvegarde));
+function informer(texte, erreur = false) {
+    const element = document.getElementById("information");
+    element.textContent = texte;
+    element.style.color = erreur ? "#c62828" : "#16834a";
 }
 
-function afficherMessages() {
-    const zone = document.getElementById("zoneMessages");
-    zone.innerHTML = "";
-
-    conversations[contactActuel].forEach(msg => {
-        const bulle = document.createElement("div");
-        bulle.className = msg.moi ? "bubble mine" : "bubble";
-
-        const texte = document.createElement("div");
-        texte.textContent = msg.texte;
-
-        const heure = document.createElement("small");
-        heure.textContent = msg.heure || "";
-
-if (msg.moi) {
-    heure.textContent += " ✓✓";
-}
-        heure.style.display = "block";
-        heure.style.textAlign = "right";
-        heure.style.fontSize = "10px";
-        heure.style.marginTop = "5px";
-        heure.style.opacity = "0.7";
-
-        bulle.appendChild(texte);
-        bulle.appendChild(heure);
-
-        zone.appendChild(bulle);
-    });
-
-    zone.scrollTop = zone.scrollHeight;
+function nomDuMembre(profil) {
+    return profil.full_name || profil.username || "Membre CONNECTA";
 }
 
-function choisirContact(nom) {
-    contactActuel = nom;
-
-    const photos = {
-        Sarah: "https://i.pravatar.cc/100?img=47",
-        David: "https://i.pravatar.cc/100?img=12",
-        Marie: "https://i.pravatar.cc/100?img=44"
-    };
-
-    document.getElementById("nomContact").innerHTML =
-        '<img id="photoContact" class="photo" src="' +
-        photos[nom] + '"> ' + nom;
-
-    afficherMessages();
+function photoDuMembre(profil) {
+    return profil.avatar_url || "https://placehold.co/100x100?text=Photo";
 }
 
+async function initialiser() {
+    try {
+        const { data, error } = await supabaseClient.auth.getSession();
 
-function envoyerMessage() {
-    const input = document.getElementById("messageInput");
-    const texte = input.value.trim();
+        if (error) throw error;
 
-    if (texte === "") return;
+        utilisateur = data.session?.user;
 
-    const heure = new Date().toLocaleTimeString("fr-FR", {
-        hour: "2-digit",
-        minute: "2-digit"
-    });
+        if (!utilisateur) {
+            informer("Connecte-toi pour utiliser les messages.", true);
+            document.getElementById("listeContacts").textContent =
+                "Connexion nécessaire.";
+            return;
+        }
 
-    conversations[contactActuel].push({
-        texte: texte,
-        moi: true,
-        heure: heure
-    });
+        await chargerContacts();
 
-    localStorage.setItem(
-        "connecta_messages",
-        JSON.stringify(conversations)
+    } catch (error) {
+        informer("Erreur : " + error.message, true);
+    }
+}
+
+async function chargerContacts() {
+    const { data, error } = await supabaseClient
+        .from("profiles")
+        .select("id, username, full_name, avatar_url")
+        .neq("id", utilisateur.id)
+        .order("full_name", { ascending: true });
+
+    if (error) throw error;
+
+    contacts = data || [];
+
+    afficherContacts();
+
+    informer(
+        contacts.length
+            ? "Tes membres CONNECTA sont disponibles."
+            : "Aucun autre membre inscrit pour le moment."
     );
-
-    input.value = "";
-    afficherMessages();
 }
 
-afficherMessages();
+function afficherContacts() {
+    const liste = document.getElementById("listeContacts");
+    liste.innerHTML = "";
+
+    if (contacts.length === 0) {
+        liste.textContent = "Aucun autre membre pour le moment.";
+        return;
+    }
+
+    contacts.forEach(profil => {
+        const carte = document.createElement("div");
+        carte.className = "contact";
+
+        if (contactActuel?.id === profil.id) {
+            carte.classList.add("actif");
+        }
+
+        const image = document.createElement("img");
+        image.className = "photo";
+        image.src = photoDuMembre(profil);
+        image.alt = "Photo";
+
+        const informations = document.createElement("div");
+        informations.className = "info-contact";
+
+        const nom = document.createElement("strong");
+        nom.textContent = nomDuMembre(profil);
+
+        const pseudo = document.createElement("small");
+        pseudo.textContent = profil.username
+            ? "@" + profil.username
+            : "Membre CONNECTA";
+
+        informations.appendChild(nom);
+        informations.appendChild(pseudo);
+
+        carte.appendChild(image);
+        carte.appendChild(informations);
+
+        carte.addEventListener("click", () => choisirContact(profil));
+
+        liste.appendChild(carte);
+    });
+}
+
 function filtrerContacts() {
     const recherche = document
         .getElementById("rechercheContact")
         .value.toLowerCase();
 
-    const contacts = document.querySelectorAll(".contact");
-
-    contacts.forEach(contact => {
-        const nom = contact.textContent.toLowerCase();
-
-        contact.style.display = nom.includes(recherche)
-            ? "block"
-            : "none";
+    document.querySelectorAll(".contact").forEach(carte => {
+        carte.style.display = carte.textContent
+            .toLowerCase()
+            .includes(recherche) ? "flex" : "none";
     });
 }
 
+async function choisirContact(profil) {
+    contactActuel = profil;
+
+    document.getElementById("nomContact").textContent =
+        nomDuMembre(profil);
+
+    document.getElementById("photoContact").src =
+        photoDuMembre(profil);
+
+    document.getElementById("messageInput").disabled = false;
+    document.getElementById("boutonEnvoyer").disabled = false;
+
+    afficherContacts();
+
+    await chargerMessages();
+}
+
+async function chargerMessages() {
+    if (!contactActuel) return;
+
+    const zone = document.getElementById("zoneMessages");
+    zone.innerHTML = "<p>Chargement des messages...</p>";
+
+    try {
+        const { data, error } = await supabaseClient
+            .from("messages")
+            .select("id, sender_id, receiver_id, content, created_at")
+            .or(
+                "and(sender_id.eq." + utilisateur.id +
+                ",receiver_id.eq." + contactActuel.id +
+                "),and(sender_id.eq." + contactActuel.id +
+                ",receiver_id.eq." + utilisateur.id + ")"
+            )
+            .order("created_at", { ascending: true });
+
+        if (error) throw error;
+
+        zone.innerHTML = "";
+
+        if (!data || data.length === 0) {
+            zone.innerHTML =
+                "<p>Pas encore de messages. Dis bonjour ! 😊</p>";
+            return;
+        }
+
+        data.forEach(message => {
+            const bulle = document.createElement("div");
+
+            bulle.className = message.sender_id === utilisateur.id
+                ? "bubble mine"
+                : "bubble";
+
+            const texte = document.createElement("div");
+            texte.textContent = message.content;
+
+            const heure = document.createElement("small");
+            heure.className = "heure";
+            heure.textContent = new Date(
+                message.created_at
+            ).toLocaleString("fr-FR", {
+                day: "2-digit",
+                month: "2-digit",
+                hour: "2-digit",
+                minute: "2-digit"
+            });
+
+            bulle.appendChild(texte);
+            bulle.appendChild(heure);
+            zone.appendChild(bulle);
+        });
+
+        zone.scrollTop = zone.scrollHeight;
+
+    } catch (error) {
+        zone.textContent = "Impossible de charger les messages.";
+        informer("Erreur : " + error.message, true);
+    }
+}
+
+async function envoyerMessage() {
+    const input = document.getElementById("messageInput");
+    const texte = input.value.trim();
+
+    if (!texte || !contactActuel) return;
+
+    const bouton = document.getElementById("boutonEnvoyer");
+    bouton.disabled = true;
+
+    try {
+        const { error } = await supabaseClient
+            .from("messages")
+            .insert({
+                sender_id: utilisateur.id,
+                receiver_id: contactActuel.id,
+                content: texte
+            });
+
+        if (error) throw error;
+
+        input.value = "";
+
+        await chargerMessages();
+
+        informer("Message envoyé ! ❤️");
+
+    } catch (error) {
+        informer("Erreur lors de l'envoi : " + error.message, true);
+    } finally {
+        bouton.disabled = false;
+        input.focus();
+    }
+}
+
+document.getElementById("messageInput").addEventListener(
+    "keydown",
+    function(event) {
+        if (event.key === "Enter") {
+            envoyerMessage();
+        }
+    }
+);
+
+initialiser();
 </script>
 
 </body>
