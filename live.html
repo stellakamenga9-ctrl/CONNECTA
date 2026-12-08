@@ -6,171 +6,95 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>CONNECTA LIVE</title>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script crossorigin src="https://unpkg.com/@digitalsamba/embedded-sdk"></script>
+
 <style>
-* {
-    box-sizing: border-box;
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:Arial,sans-serif;
+  background:#f3f7f4;
+  color:#222;
 }
-
-body {
-    margin: 0;
-    font-family: Arial, sans-serif;
-    background: #f0f2f5;
-    color: #222;
+header{
+  background:#087c50;
+  color:white;
+  padding:20px;
+  font-size:25px;
+  font-weight:bold;
 }
-
-header {
-    background: #1769e0;
-    color: white;
-    padding: 20px;
-    font-size: 26px;
-    font-weight: bold;
+.container{
+  max-width:950px;
+  margin:25px auto;
+  padding:15px;
 }
-
-.container {
-    max-width: 850px;
-    margin: 30px auto;
-    padding: 20px;
+h2{text-align:center;color:#087c50}
+.panel{
+  background:white;
+  padding:20px;
+  border-radius:14px;
+  margin:18px 0;
+  box-shadow:0 2px 8px #0000000d;
 }
-
-h2 {
-    text-align: center;
-    color: #1769e0;
+button{
+  border:0;
+  border-radius:25px;
+  padding:13px 20px;
+  margin:6px;
+  cursor:pointer;
+  font-size:15px;
+  font-weight:bold;
 }
-
-.video {
-    background: #111;
-    height: 420px;
-    border-radius: 15px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: white;
-    overflow: hidden;
-    position: relative;
+.start,.join{
+  background:#087c50;
+  color:white;
 }
-
-video {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
+.stop{
+  background:#333;
+  color:white;
 }
-
-.live-label {
-    position: absolute;
-    top: 15px;
-    left: 15px;
-    background: red;
-    color: white;
-    padding: 8px 14px;
-    border-radius: 6px;
-    font-weight: bold;
+button:disabled{opacity:.5;cursor:not-allowed}
+#roomContainer{
+  width:100%;
+  min-height:450px;
+  background:#111;
+  border-radius:14px;
+  overflow:hidden;
 }
-
-button {
-    border: none;
-    border-radius: 25px;
-    padding: 14px 22px;
-    cursor: pointer;
-    font-size: 16px;
-    margin: 10px 5px;
+#roomContainer iframe{
+  width:100%;
+  min-height:450px;
+  border:0;
 }
-
-.start {
-    background: red;
-    color: white;
+.status{
+  text-align:center;
+  color:#087c50;
+  font-weight:bold;
+  margin:12px;
 }
-
-.stop {
-    background: #333;
-    color: white;
+.live-item{
+  border:1px solid #dce8df;
+  border-radius:12px;
+  padding:14px;
+  margin:12px 0;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:10px;
 }
-
-.comments {
-    background: white;
-    margin-top: 20px;
-    padding: 20px;
-    border-radius: 12px;
+.muted{
+  color:#666;
+  font-size:14px;
 }
-
-.comments input {
-    width: 75%;
-    padding: 12px;
-    border: 1px solid #ccc;
-    border-radius: 20px;
-}
-
-.send {
-    background: #1769e0;
-    color: white;
-}
-
-#listeCommentaires {
-    margin-top: 15px;
-}
-.reactions {
-    background: white;
-    padding: 20px;
-    margin-top: 20px;
-    border-radius: 12px;
-    text-align: center;
-}
-
-.reactions button {
-    background: #e8f0ff;
-    color: #1769e0;
-}
-.commentaire-live {
-    background: rgba(0, 0, 0, 0.65);
-    color: white;
-    padding: 10px 14px;
-    margin: 8px 0;
-    border-radius: 15px;
-    width: fit-content;
-    max-width: 85%;
-    animation: defiler 6s linear forwards;
-}
-
-@keyframes defiler {
-    0% {
-        transform: translateY(80px);
-        opacity: 0;
-    }
-    20% {
-        opacity: 1;
-    }
-    100% {
-        transform: translateY(-250px);
-        opacity: 0;
-    }
-}
-.commentaire-live strong {
-    color: #7cffb2;
-    margin-right: 6px;
-}
-#zoneVideo {
-    position: relative;
-    overflow: hidden;
-}
-
-.emoji-volant {
-    position: absolute;
-    bottom: 10px;
-    left: 50%;
-    font-size: 32px;
-    z-index: 10;
-    pointer-events: none;
-    animation: monter 3s ease-out forwards;
-}
-
-@keyframes monter {
-    0% {
-        transform: translateY(0);
-        opacity: 1;
-    }
-    100% {
-        transform: translateY(-350px);
-        opacity: 0;
-    }
+#message{
+  padding:12px;
+  border-radius:10px;
+  background:#e8f5ed;
+  color:#075c3e;
+  margin:12px 0;
+  display:none;
 }
 </style>
 </head>
@@ -183,116 +107,275 @@ button {
 
 <h2>Partage ton moment en direct !</h2>
 
-<div class="video" id="zoneVideo">
-    <span class="live-label" id="statutLive">HORS LIVE</span>
+<div id="message"></div>
 
-    <video id="camera" autoplay muted playsinline></video>
+<div class="panel" style="text-align:center">
+  <button class="start" id="startButton" onclick="demarrerLive()">
+    🔴 Démarrer mon LIVE
+  </button>
 
-    <div id="listeCommentaires"></div>
+  <button class="stop" id="stopButton" onclick="arreterLive()" disabled>
+    Terminer mon LIVE
+  </button>
+
+  <p class="status" id="statutLive">HORS LIVE</p>
+  <p class="muted" id="roleInfo">
+    Connecte-toi pour démarrer ou regarder un LIVE.
+  </p>
 </div>
+
+<div class="panel">
+  <h3>📺 Salle de diffusion</h3>
+  <div id="roomContainer"></div>
+  <p class="muted">
+    Les spectateurs entrent avec leur accès sécurisé.
+    Leur micro et leur caméra sont désactivés par leur rôle.
+  </p>
 </div>
 
-<div style="text-align:center;">
-    <button class="start" onclick="demarrerLive()">
-        🔴 Démarrer mon LIVE
-    </button>
-
-    <button class="stop" onclick="arreterLive()">
-        Terminer le LIVE
-    </button>
-</div>
-<div class="spectateurs">
-    👁️ <span id="nombreSpectateurs">12K</span> personnes regardent
-</div>
-<div class="comments">
-    <div class="reactions">
-    <h3>Réactions en direct</h3>
-    <button onclick="reagir('❤️')">❤️ J'aime</button>
-    <button onclick="reagir('😂')">😂 Haha</button>
-    <button onclick="reagir('😍')">😍 J'adore</button>
-    <button onclick="reagir('👍')">👍 Bravo</button>
-
-    <p>Réactions : <span id="compteurReactions">1</span></p>
-    <div id="listeReactions"></div>
-</div>
-    <h3>💬 Commentaires</h3>
-
-    <input type="text" id="commentaire"
-           placeholder="Écrire un commentaire...">
-
-    <button class="send" onclick="envoyerCommentaire()">
-        Envoyer
-    </button>
-
-   
+<div class="panel">
+  <h3>🔴 LIVE en cours sur CONNECTA</h3>
+  <button class="join" onclick="chargerLives()">Actualiser les LIVE</button>
+  <div id="listeLives">
+    Chargement des LIVE...
+  </div>
 </div>
 
 </div>
 
 <script>
-let fluxCamera = null;
+const SUPABASE_URL = "https://apngyvwcmxemynrlozmf.supabase.co";
+const SUPABASE_KEY = "sb_publishable_vQvX-SZQcRbz2GnWOQHKig_Yu3TQIfA";
 
-async function demarrerLive() {
-    try {
-        fluxCamera = await navigator.mediaDevices.getUserMedia({
-            video: true,
-            audio: true
-        });
+const client = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
 
-        document.getElementById("camera").srcObject = fluxCamera;
+let sambaFrame = null;
+let monLiveId = null;
+let monUtilisateur = null;
 
-        document.getElementById("statutLive").textContent = "🔴 LIVE";
-    } catch (erreur) {
-        alert("Impossible d'accéder à la caméra. Vérifie les autorisations.");
-    }
+function afficherMessage(texte){
+  const zone = document.getElementById("message");
+  zone.textContent = texte;
+  zone.style.display = "block";
 }
 
-function arreterLive() {
-    if (fluxCamera) {
-        fluxCamera.getTracks().forEach(piste => piste.stop());
-        fluxCamera = null;
+function fermerMessage(){
+  document.getElementById("message").style.display = "none";
+}
+
+async function verifierConnexion(){
+  const {data,error} = await client.auth.getSession();
+
+  if(error || !data.session){
+    monUtilisateur = null;
+    afficherMessage("Connecte-toi à CONNECTA pour utiliser les LIVE.");
+    return false;
+  }
+
+  monUtilisateur = data.session.user;
+  fermerMessage();
+  return true;
+}
+
+function ouvrirSalle(roomUrl,token,estPresentateur){
+  if(!window.DigitalSambaEmbedded){
+    afficherMessage("Le service vidéo n'a pas pu se charger. Actualise la page.");
+    return;
+  }
+
+  const zone = document.getElementById("roomContainer");
+  zone.innerHTML = "";
+
+  if(sambaFrame){
+    sambaFrame = null;
+  }
+
+  sambaFrame = DigitalSambaEmbedded.createControl({
+    url:roomUrl,
+    token:token,
+    root:zone,
+    roomSettings:{
+      appLanguage:"fr",
+      videoEnabled:estPresentateur,
+      audioEnabled:estPresentateur,
+      showToolbar:true
+    }
+  });
+
+  sambaFrame.load({reportErrors:true});
+
+  document.getElementById("statutLive").textContent =
+    estPresentateur ? "🔴 TON LIVE EST EN COURS" : "👁️ TU REGARDES UN LIVE";
+
+  document.getElementById("roleInfo").textContent =
+    estPresentateur
+      ? "Tu es le présentateur."
+      : "Tu es spectateur : micro et caméra désactivés.";
+
+  document.getElementById("stopButton").disabled = !estPresentateur;
+}
+
+async function demarrerLive(){
+  fermerMessage();
+
+  if(!await verifierConnexion()) return;
+
+  const bouton = document.getElementById("startButton");
+  bouton.disabled = true;
+  bouton.textContent = "Création du LIVE...";
+
+  try{
+    const {data,error} = await client.functions.invoke(
+      "create-live-room",
+      {body:{}}
+    );
+
+    if(error) throw error;
+    if(!data || !data.success) {
+      throw new Error(data?.error || "Impossible de créer le LIVE.");
     }
 
-    document.getElementById("camera").srcObject = null;
+    monLiveId = data.roomId;
+
+    ouvrirSalle(data.roomUrl,data.token,true);
+
+    await chargerLives();
+
+  }catch(erreur){
+    console.error(erreur);
+    afficherMessage(
+      "Erreur au démarrage : " +
+      (erreur.message || "Vérifie ta connexion et réessaie.")
+    );
+  }finally{
+    bouton.disabled = false;
+    bouton.textContent = "🔴 Démarrer mon LIVE";
+  }
+}
+
+async function rejoindreLive(roomId){
+  fermerMessage();
+
+  if(!await verifierConnexion()) return;
+
+  try{
+    const {data,error} = await client.functions.invoke(
+      "join-live-room",
+      {body:{roomId:roomId}}
+    );
+
+    if(error) throw error;
+    if(!data || !data.success) {
+      throw new Error(data?.error || "Impossible de rejoindre ce LIVE.");
+    }
+
+    monLiveId = null;
+    ouvrirSalle(data.roomUrl,data.token,false);
+
+  }catch(erreur){
+    console.error(erreur);
+    afficherMessage(
+      "Impossible de rejoindre le LIVE : " +
+      (erreur.message || "Réessaie.")
+    );
+  }
+}
+
+async function arreterLive(){
+  if(!monLiveId || !monUtilisateur) return;
+
+  const confirmation = confirm("Veux-tu vraiment terminer ton LIVE ?");
+  if(!confirmation) return;
+
+  try{
+    const {error} = await client
+      .from("connecta_lives")
+      .update({status:"ended"})
+      .eq("room_id",monLiveId)
+      .eq("host_id",monUtilisateur.id);
+
+    if(error) throw error;
+
+    monLiveId = null;
+    sambaFrame = null;
+
+    document.getElementById("roomContainer").innerHTML = "";
     document.getElementById("statutLive").textContent = "HORS LIVE";
+    document.getElementById("roleInfo").textContent = "Ton LIVE est terminé.";
+    document.getElementById("stopButton").disabled = true;
+
+    await chargerLives();
+
+  }catch(erreur){
+    console.error(erreur);
+    afficherMessage("Impossible de terminer le LIVE. Réessaie.");
+  }
 }
-function envoyerCommentaire() {
-    const champ = document.getElementById("commentaire");
-    const message = champ.value.trim();
 
-    if (message === "") return;
+async function chargerLives(){
+  const liste = document.getElementById("listeLives");
 
+  if(!await verifierConnexion()){
+    liste.textContent = "Connecte-toi pour voir les LIVE.";
+    return;
+  }
+
+  const {data,error} = await client
+    .from("connecta_lives")
+    .select("room_id,host_id,title,created_at")
+    .eq("status","live")
+    .order("created_at",{ascending:false});
+
+  if(error){
+    console.error(error);
+    liste.textContent = "Impossible de charger les LIVE.";
+    return;
+  }
+
+  liste.innerHTML = "";
+
+  if(!data || data.length === 0){
+    liste.textContent = "Aucun LIVE en cours pour le moment.";
+    return;
+  }
+
+  data.forEach(live => {
     const bloc = document.createElement("div");
-    bloc.className = "commentaire-live";
+    bloc.className = "live-item";
 
-    bloc.innerHTML = "<strong>Moi :</strong> " + message;
+    const titre = document.createElement("strong");
+    titre.textContent = "🔴 " + (live.title || "LIVE CONNECTA");
 
-    document.getElementById("listeCommentaires").appendChild(bloc);
-const liste = document.getElementById("listeCommentaires");
-requestAnimationFrame(() => {
-    liste.scrollTo({
-        top: liste.scrollHeight,
-        behavior: "smooth"
-    });
+    const bouton = document.createElement("button");
+
+    if(live.host_id === monUtilisateur.id){
+      bouton.textContent = "Ton LIVE";
+      bouton.disabled = true;
+    }else{
+      bouton.textContent = "👁️ Regarder";
+      bouton.className = "join";
+      bouton.onclick = () => rejoindreLive(live.room_id);
+    }
+
+    bloc.appendChild(titre);
+    bloc.appendChild(bouton);
+    liste.appendChild(bloc);
+  });
+}
+
+client.auth.onAuthStateChange(() => {
+  chargerLives();
 });
-    champ.value = "";
-}
-let compteurReactions = 0;
-function reagir(emoji) {
-    compteurReactions++;
 
-    document.getElementById("compteurReactions").textContent = compteurReactions;
+verifierConnexion().then(() => chargerLives());
 
-    const reaction = document.createElement("span");
-    reaction.textContent = emoji;
-    reaction.className = "emoji-volant";
-
-    document.getElementById("zoneVideo").appendChild(reaction);
-
-    setTimeout(() => {
-        reaction.remove();
-    }, 3000);
-}
+setInterval(() => {
+  if(monUtilisateur) chargerLives();
+},15000);
 </script>
+
 </body>
 </html>
