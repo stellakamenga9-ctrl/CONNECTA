@@ -48,7 +48,9 @@ button:disabled{opacity:.6;cursor:wait}
 .menu-publication.ouvert{display:block}
 .menu-publication button{display:block;width:100%;text-align:left;background:white;color:var(--texte);border-radius:0;padding:12px;font-weight:normal}
 .menu-publication button:hover{background:var(--clair)}
-.photo-publication{width:100%;max-height:520px;object-fit:contain;border-radius:13px;margin-top:12px;background:#f1f3f2}
+.photo-publication,.video-publication{width:100%;max-height:520px;border-radius:13px;margin-top:12px;background:#111}
+.photo-publication{object-fit:contain;background:#f1f3f2}
+.video-publication{display:block;object-fit:contain}
 .actions{display:flex;align-items:center;justify-content:space-around;gap:8px;margin-top:15px;padding-top:12px;border-top:1px solid var(--bordure);flex-wrap:wrap}
 .actions button{background:transparent;color:var(--gris);padding:9px 10px;font-size:14px}
 .actions .bouton-like.aime{color:#e32655}
@@ -81,6 +83,7 @@ button:disabled{opacity:.6;cursor:wait}
 .form-modification button{padding:9px 12px;font-size:13px}
 #message{color:var(--vert);font-weight:bold}
 .etat-fil{font-size:14px;color:var(--gris);margin:0 0 12px}
+.aide-media{font-size:12px;color:var(--gris);margin-top:5px}
 .menu-inferieur{position:fixed;bottom:0;left:0;width:100%;background:white;border-top:1px solid var(--bordure);display:flex;justify-content:space-around;align-items:center;padding:9px 4px;z-index:50;box-shadow:0 -3px 15px rgba(0,0,0,.05)}
 .menu-inferieur a,.menu-inferieur button{color:var(--gris);text-decoration:none;font-size:11px;font-weight:bold;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:48px;background:transparent;border:0;padding:0}
 .menu-inferieur .icone{font-size:22px}
@@ -119,7 +122,7 @@ main{margin:14px auto;padding:0 8px}
 <main>
     <section class="card">
         <h2>Bienvenue dans CONNECTA 💚</h2>
-        <p>Le réseau social qui rapproche les personnes. Partage tes idées, tes photos et tes moments avec ta communauté.</p>
+        <p>Le réseau social qui rapproche les personnes. Partage tes idées, tes photos, tes vidéos et tes moments avec ta communauté.</p>
     </section>
 
     <section class="card" id="creer">
@@ -129,8 +132,9 @@ main{margin:14px auto;padding:0 8px}
         </div>
         <form id="formPublication">
             <textarea id="contenu" placeholder="Partage quelque chose avec ta communauté..."></textarea>
-            <p>📸 Ajouter une photo</p>
-            <input type="file" id="photo" accept="image/*">
+            <p>📸 Ajouter une photo ou 🎥 une vidéo</p>
+            <input type="file" id="photo" accept="image/*,video/mp4,video/webm,video/quicktime">
+            <p class="aide-media">Une seule photo ou vidéo par publication. Taille maximale : 50 Mo.</p>
             <br>
             <button type="submit" id="boutonPublier">＋ Publier</button>
         </form>
@@ -161,6 +165,9 @@ const formulaire = document.getElementById("formPublication");
 const publications = document.getElementById("publications");
 const message = document.getElementById("message");
 const boutonPublier = document.getElementById("boutonPublier");
+
+const TAILLE_MAX_MEDIA = 50 * 1024 * 1024;
+const TYPES_VIDEO_AUTORISES = ["video/mp4","video/webm","video/quicktime"];
 
 let utilisateur = null;
 let profils = {};
@@ -221,6 +228,7 @@ function creerEnteteProfil(profil,userId,date){
             const initiale=document.createElement("div");
             initiale.className="initiale-profil";
             initiale.textContent=nom.charAt(0).toUpperCase();
+            initiale.addEventListener("click",()=>ouvrirProfil(userId));
             avatar.replaceWith(initiale);
         };
     }else{
@@ -264,7 +272,7 @@ function creerEnteteCommentaire(profil,userId){
             const initiale=document.createElement("div");
             initiale.className="initiale-commentaire";
             initiale.textContent=nom.charAt(0).toUpperCase();
-            avatar.replaceWith(initiale);
+            entete.replaceChild(initiale,avatar);
         };
     }else{
         avatar=document.createElement("div");
@@ -362,7 +370,7 @@ function afficherFormulaireModification(post,conteneur){
         event.preventDefault();
         const nouveauTexte=champ.value.trim();
 
-        if(!nouveauTexte&&!post.image){
+        if(!nouveauTexte&&!post.image&&!post.video){
             alert("Écris un texte pour ta publication.");
             return;
         }
@@ -737,7 +745,19 @@ function afficherPublication(post,likes,commentaires){
         image.className="photo-publication";
         image.src=post.image;
         image.alt="Photo publiée sur CONNECTA";
+        image.loading="lazy";
         publication.appendChild(image);
+    }
+
+    if(post.video){
+        const video=document.createElement("video");
+        video.className="video-publication";
+        video.src=post.video;
+        video.controls=true;
+        video.playsInline=true;
+        video.preload="metadata";
+        video.setAttribute("aria-label","Vidéo publiée sur CONNECTA");
+        publication.appendChild(video);
     }
 
     const actions=document.createElement("div");
@@ -837,26 +857,22 @@ async function chargerPublications(){
             const maintenant=Date.now();
             const limite=30*24*60*60*1000;
 
-            // D'abord, sélectionner les publications récentes des autres membres.
             let selection=postsAffiches.filter(post=>
                 post.user_id!==utilisateur.id &&
                 maintenant-new Date(post.created_at).getTime()<=limite
             );
 
-            // Si CONNECTA a peu de publications, compléter la sélection.
             if(selection.length<10){
                 const dejaSelectionnes=new Set(selection.map(p=>p.id));
                 const complement=postsAffiches.filter(p=>!dejaSelectionnes.has(p.id));
                 selection=selection.concat(complement);
             }
 
-            // Classer selon les J'aime, les commentaires et la fraîcheur.
             selection.sort((a,b)=>
                 calculerScore(b,likes||[],commentaires||[],maintenant)-
                 calculerScore(a,likes||[],commentaires||[],maintenant)
             );
 
-            // Afficher au maximum 10 publications.
             postsAffiches=selection.slice(0,10);
         }
 
@@ -931,12 +947,30 @@ formulaire.addEventListener("submit",async event=>{
     const fichier=document.getElementById("photo").files[0];
 
     if(!contenu&&!fichier){
-        message.textContent="Écris un message ou choisis une photo.";
+        message.textContent="Écris un message ou choisis une photo ou une vidéo.";
         return;
     }
 
+    if(fichier&&fichier.size>TAILLE_MAX_MEDIA){
+        message.textContent="Ton fichier dépasse la limite de 50 Mo.";
+        return;
+    }
+
+    let estVideo=false;
+
+    if(fichier){
+        if(fichier.type.startsWith("image/")){
+            estVideo=false;
+        }else if(TYPES_VIDEO_AUTORISES.includes(fichier.type)){
+            estVideo=true;
+        }else{
+            message.textContent="Format non accepté. Choisis une image, une vidéo MP4, WebM ou MOV.";
+            return;
+        }
+    }
+
     boutonPublier.disabled=true;
-    message.textContent="Publication en cours...";
+    message.textContent=fichier&&estVideo?"Envoi de la vidéo en cours...":"Publication en cours...";
 
     try{
         const {data,error:sessionError}=await supabaseClient.auth.getSession();
@@ -945,28 +979,40 @@ formulaire.addEventListener("submit",async event=>{
         if(!utilisateur)throw new Error("Tu dois te connecter pour publier.");
 
         let urlImage=null;
+        let urlVideo=null;
 
         if(fichier){
-            if(!fichier.type.startsWith("image/")){
-                throw new Error("Choisis un fichier image.");
+            let extension=fichier.name.split(".").pop().toLowerCase();
+            extension=extension.replace(/[^a-z0-9]/g,"");
+
+            if(!extension){
+                extension=estVideo?"mp4":"jpg";
             }
 
-            const extension=fichier.name.split(".").pop().toLowerCase();
             const nomFichier=utilisateur.id+"/"+Date.now()+"."+extension;
 
             const {error:uploadError}=await supabaseClient.storage
-                .from("photos").upload(nomFichier,fichier,{upsert:false});
+                .from("photos").upload(nomFichier,fichier,{
+                    upsert:false,
+                    contentType:fichier.type
+                });
             if(uploadError)throw uploadError;
 
-            const {data:imageData}=supabaseClient.storage
+            const {data:mediaData}=supabaseClient.storage
                 .from("photos").getPublicUrl(nomFichier);
-            urlImage=imageData.publicUrl;
+
+            if(estVideo){
+                urlVideo=mediaData.publicUrl;
+            }else{
+                urlImage=mediaData.publicUrl;
+            }
         }
 
         const {error:insertionError}=await supabaseClient.from("posts").insert({
             user_id:utilisateur.id,
             content:contenu||null,
-            image:urlImage
+            image:urlImage,
+            video:urlVideo
         });
         if(insertionError)throw insertionError;
 
