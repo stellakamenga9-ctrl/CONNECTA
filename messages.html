@@ -148,10 +148,8 @@ nav a{margin:0 5px;font-size:12px}
 <h2>Créer un groupe 👥</h2>
 <p>Choisis un nom pour ton groupe.</p>
 <input type="text" id="nomNouveauGroupe" placeholder="Nom du groupe">
-
 <p><strong>Ajouter des membres :</strong></p>
 <div id="choixMembres">Chargement des membres...</div>
-
 <div class="modal-buttons">
 <button id="cancelGroup" onclick="fermerCreationGroupe()">Annuler</button>
 <button id="confirmGroup" onclick="creerGroupe()">Créer</button>
@@ -192,6 +190,15 @@ function heureMessage(date){
 return new Date(date).toLocaleString("fr-FR",{
 day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"
 });
+}
+
+function normaliserTexte(texte){
+return (texte||"")
+.toString()
+.normalize("NFD")
+.replace(/[\u0300-\u036f]/g,"")
+.toLowerCase()
+.trim();
 }
 
 async function initialiser(){
@@ -283,21 +290,35 @@ function afficherContacts(){
 const liste=document.getElementById("listeContacts");
 liste.innerHTML="";
 
-const recherche=document.getElementById("rechercheContact").value.toLowerCase();
+const recherche=normaliserTexte(document.getElementById("rechercheContact").value);
 
 if(ongletActuel==="prive"){
-const resultats=contacts.filter(p=>
-(nomDuMembre(p)+" "+(p.username||"")).toLowerCase().includes(recherche)
-);
+
+let resultats=contacts.filter(profil=>{
+const nom=normaliserTexte(profil.full_name);
+const pseudo=normaliserTexte(profil.username);
+return nom.startsWith(recherche)||pseudo.startsWith(recherche);
+});
+
+// Si aucun nom ne commence par la recherche,
+// on cherche alors les contacts contenant le texte.
+if(recherche && resultats.length===0){
+resultats=contacts.filter(profil=>{
+const nom=normaliserTexte(profil.full_name);
+const pseudo=normaliserTexte(profil.username);
+return nom.includes(recherche)||pseudo.includes(recherche);
+});
+}
 
 if(!resultats.length){
-liste.innerHTML='<div class="empty">Aucun autre membre trouvé.</div>';
+liste.innerHTML='<div class="empty">Aucun contact trouvé.</div>';
 return;
 }
 
 resultats.forEach(profil=>{
 const carte=document.createElement("div");
 carte.className="contact";
+
 if(contactActuel?.id===profil.id)carte.classList.add("actif");
 
 const image=document.createElement("img");
@@ -318,17 +339,22 @@ carte.append(image,info);
 carte.onclick=()=>choisirContact(profil);
 liste.appendChild(carte);
 });
+
 }else{
-const resultats=groupes.filter(g=>g.name.toLowerCase().includes(recherche));
+
+const resultats=groupes.filter(g=>
+normaliserTexte(g.name).includes(recherche)
+);
 
 if(!resultats.length){
-liste.innerHTML="<div class=\"empty\">Tu ne fais partie d'aucun groupe. Crée ton premier groupe !</div>";
+liste.innerHTML='<div class="empty">Aucun groupe trouvé. Crée ton premier groupe !</div>';
 return;
 }
 
 resultats.forEach(groupe=>{
 const carte=document.createElement("div");
 carte.className="contact";
+
 if(groupeActuel?.id===groupe.id)carte.classList.add("actif");
 
 const image=document.createElement("div");
@@ -340,8 +366,10 @@ image.textContent="👥";
 
 const info=document.createElement("div");
 info.className="info-contact";
+
 const nom=document.createElement("strong");
 nom.textContent=groupe.name;
+
 const sous=document.createElement("small");
 sous.textContent="Groupe CONNECTA";
 
@@ -367,6 +395,7 @@ document.getElementById("photoContact").src=photoDuMembre(profil);
 document.getElementById("messageInput").disabled=false;
 document.getElementById("boutonEnvoyer").disabled=false;
 document.getElementById("messageInput").placeholder="Écrire un message...";
+
 afficherContacts();
 await chargerMessages();
 document.getElementById("messageInput").focus();
@@ -382,6 +411,7 @@ document.getElementById("photoContact").src="https://placehold.co/100x100?text=G
 document.getElementById("messageInput").disabled=false;
 document.getElementById("boutonEnvoyer").disabled=false;
 document.getElementById("messageInput").placeholder="Écrire au groupe...";
+
 afficherContacts();
 await chargerMessagesGroupe();
 document.getElementById("messageInput").focus();
@@ -389,32 +419,44 @@ document.getElementById("messageInput").focus();
 
 async function chargerMessages(afficherChargement=true){
 if(!contactActuel||chargementMessages)return;
-chargementMessages=true;
 
+chargementMessages=true;
+const destinataireId=contactActuel.id;
 const zone=document.getElementById("zoneMessages");
-const ancienScroll=zone.scrollTop;
-const procheBas=zone.scrollHeight-zone.clientHeight-ancienScroll<100;
+const procheBas=zone.scrollHeight-zone.clientHeight-zone.scrollTop<100;
 
 if(afficherChargement)zone.innerHTML='<div class="empty">Chargement des messages...</div>';
 
 try{
-const {data,error}=await supabaseClient
+const {data:envoyes,error:errorEnvoyes}=await supabaseClient
 .from("messages")
 .select("id,sender_id,receiver_id,content,created_at")
-.or(
-"and(sender_id.eq."+utilisateur.id+",receiver_id.eq."+contactActuel.id+"),and(sender_id.eq."+contactActuel.id+",receiver_id.eq."+utilisateur.id+")"
-)
-.order("created_at",{ascending:true});
+.eq("sender_id",utilisateur.id)
+.eq("receiver_id",destinataireId);
 
-if(error)throw error;
+if(errorEnvoyes)throw errorEnvoyes;
+
+const {data:recus,error:errorRecus}=await supabaseClient
+.from("messages")
+.select("id,sender_id,receiver_id,content,created_at")
+.eq("sender_id",destinataireId)
+.eq("receiver_id",utilisateur.id);
+
+if(errorRecus)throw errorRecus;
+
+if(!contactActuel||contactActuel.id!==destinataireId)return;
+
+const messages=[...(envoyes||[]),...(recus||[])];
+messages.sort((a,b)=>new Date(a.created_at)-new Date(b.created_at));
 
 zone.innerHTML="";
-if(!data||data.length===0){
+
+if(messages.length===0){
 zone.innerHTML='<div class="empty">Pas encore de messages. Dis bonjour ! 😊</div>';
 return;
 }
 
-data.forEach(message=>{
+messages.forEach(message=>{
 const bulle=document.createElement("div");
 bulle.className="bubble"+(message.sender_id===utilisateur.id?" mine":"");
 
@@ -441,11 +483,11 @@ chargementMessages=false;
 
 async function chargerMessagesGroupe(afficherChargement=true){
 if(!groupeActuel||chargementMessages)return;
-chargementMessages=true;
 
+chargementMessages=true;
+const groupeId=groupeActuel.id;
 const zone=document.getElementById("zoneMessages");
-const ancienScroll=zone.scrollTop;
-const procheBas=zone.scrollHeight-zone.clientHeight-ancienScroll<100;
+const procheBas=zone.scrollHeight-zone.clientHeight-zone.scrollTop<100;
 
 if(afficherChargement)zone.innerHTML='<div class="empty">Chargement du groupe...</div>';
 
@@ -453,18 +495,21 @@ try{
 const {data,error}=await supabaseClient
 .from("group_messages")
 .select("id,group_id,sender_id,content,created_at")
-.eq("group_id",groupeActuel.id)
+.eq("group_id",groupeId)
 .order("created_at",{ascending:true});
 
 if(error)throw error;
+if(!groupeActuel||groupeActuel.id!==groupeId)return;
 
 zone.innerHTML="";
+
 if(!data||data.length===0){
 zone.innerHTML='<div class="empty">Bienvenue dans le groupe ! Envoie le premier message 😊</div>';
 return;
 }
 
 const ids=[...new Set(data.map(m=>m.sender_id))];
+
 const {data:profils}=await supabaseClient
 .from("profiles")
 .select("id,full_name,username")
@@ -592,6 +637,7 @@ if(!nom){
 alert("Donne un nom à ton groupe.");
 return;
 }
+
 if(!selectionnes.length){
 alert("Choisis au moins un membre.");
 return;
