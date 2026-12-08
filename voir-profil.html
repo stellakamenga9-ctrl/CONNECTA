@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -111,7 +112,6 @@ button:disabled {
     font-weight: bold;
     margin: 15px;
 }
-
 </style>
 </head>
 
@@ -124,8 +124,8 @@ button:disabled {
 
 <nav>
     <a href="feed.html">Accueil</a>
-    <a href="profil.html">Mon profil</a>
-    <a href="message.html">Messages</a>
+    <a href="profile.html">Mon profil</a>
+    <a href="messages.html">Messages</a>
 </nav>
 
 <div class="profil">
@@ -238,6 +238,7 @@ async function chargerProfil() {
         await chargerPublications();
 
         afficherMessage("Profil chargé avec succès !");
+
     } catch (error) {
         afficherMessage("Erreur : " + error.message, true);
     }
@@ -282,6 +283,7 @@ document.getElementById("boutonSuivre").addEventListener("click", async () => {
             if (error) throw error;
 
             estAbonne = false;
+
         } else {
             const { error } = await supabaseClient
                 .from("follows")
