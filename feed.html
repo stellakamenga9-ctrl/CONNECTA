@@ -10,425 +10,125 @@
 <style>
 *{box-sizing:border-box}
 :root{
---vert:#087c50;
---fonce:#075c3e;
---clair:#e9f6ef;
---fond:#f4f7f5;
---texte:#202b25;
---gris:#78847d;
+--vert:#087c50;--fonce:#075c3e;--clair:#e9f6ef;
+--fond:#f4f7f5;--texte:#202b25;--gris:#78847d;
 --bordure:#e8eeea;
 }
-body{
-margin:0;
-font-family:Arial,sans-serif;
-background:var(--fond);
-color:var(--texte);
-padding-bottom:85px;
-}
-header{
-background:white;
-padding:14px 5%;
-display:flex;
-align-items:center;
-justify-content:space-between;
-position:sticky;
-top:0;
-z-index:30;
-border-bottom:1px solid var(--bordure);
-}
-.logo{
-color:var(--vert);
-font-size:28px;
-font-weight:900;
-letter-spacing:-1px;
-}
-.header-actions{
-display:flex;
-align-items:center;
-gap:12px;
-}
-.icone-header{
-width:40px;
-height:40px;
-border-radius:50%;
-background:var(--fond);
-display:flex;
-align-items:center;
-justify-content:center;
-font-size:20px;
-text-decoration:none;
-color:var(--texte);
-}
-.recherche{
-background:var(--fond);
-border:1px solid var(--bordure);
-border-radius:25px;
-padding:10px 15px;
-width:220px;
-outline-color:var(--vert);
-}
-nav{
-background:white;
-display:flex;
-justify-content:center;
-gap:35px;
-padding:14px 10px;
-border-bottom:1px solid var(--bordure);
-position:sticky;
-top:68px;
-z-index:20;
-overflow-x:auto;
-}
-nav a{
-text-decoration:none;
-color:var(--gris);
-font-weight:bold;
-white-space:nowrap;
-padding:7px 3px;
-}
-nav a.actif{
-color:var(--vert);
-border-bottom:3px solid var(--vert);
-}
-main{
-max-width:720px;
-margin:22px auto;
-padding:0 14px;
-}
-.card{
-background:white;
-padding:20px;
-border-radius:18px;
-margin-bottom:18px;
-border:1px solid var(--bordure);
-box-shadow:0 3px 14px rgba(0,0,0,.035);
-}
+body{margin:0;font-family:Arial,sans-serif;background:var(--fond);
+color:var(--texte);padding-bottom:85px}
+header{background:white;padding:14px 5%;display:flex;align-items:center;
+justify-content:space-between;position:sticky;top:0;z-index:30;
+border-bottom:1px solid var(--bordure)}
+.logo{color:var(--vert);font-size:28px;font-weight:900;letter-spacing:-1px}
+.header-actions{display:flex;align-items:center;gap:12px}
+.icone-header{width:40px;height:40px;border-radius:50%;background:var(--fond);
+display:flex;align-items:center;justify-content:center;font-size:20px;
+text-decoration:none;color:var(--texte)}
+.recherche{background:var(--fond);border:1px solid var(--bordure);
+border-radius:25px;padding:10px 15px;width:220px;outline-color:var(--vert)}
+nav{background:white;display:flex;justify-content:center;gap:35px;
+padding:14px 10px;border-bottom:1px solid var(--bordure);
+position:sticky;top:68px;z-index:20;overflow-x:auto}
+nav a,nav button{text-decoration:none;color:var(--gris);font-weight:bold;
+white-space:nowrap;padding:7px 3px;background:transparent;border:0;
+border-radius:0;font-size:14px}
+nav a.actif,nav button.actif{color:var(--vert);
+border-bottom:3px solid var(--vert)}
+main{max-width:720px;margin:22px auto;padding:0 14px}
+.card{background:white;padding:20px;border-radius:18px;margin-bottom:18px;
+border:1px solid var(--bordure);box-shadow:0 3px 14px rgba(0,0,0,.035)}
 h2,h3{color:var(--fonce)}
 h2{font-size:20px;margin-top:0}
-textarea{
-width:100%;
-min-height:100px;
-padding:14px;
-border:1px solid var(--bordure);
-border-radius:14px;
-font-size:15px;
-resize:vertical;
-font-family:inherit;
-outline-color:var(--vert);
-}
+textarea{width:100%;min-height:100px;padding:14px;
+border:1px solid var(--bordure);border-radius:14px;font-size:15px;
+resize:vertical;font-family:inherit;outline-color:var(--vert)}
 input[type=file]{margin:12px 0;max-width:100%}
-button{
-background:var(--vert);
-color:white;
-border:0;
-padding:11px 17px;
-border-radius:11px;
-font-size:14px;
-font-weight:bold;
-cursor:pointer;
-}
+button{background:var(--vert);color:white;border:0;padding:11px 17px;
+border-radius:11px;font-size:14px;font-weight:bold;cursor:pointer}
 button:disabled{opacity:.6;cursor:wait}
-.bouton-secondaire{
-background:var(--clair);
-color:var(--vert);
-}
-.composer-titre{
-display:flex;
-align-items:center;
-gap:12px;
-margin-bottom:15px;
-}
+.bouton-secondaire{background:var(--clair);color:var(--vert)}
+.composer-titre{display:flex;align-items:center;gap:12px;margin-bottom:15px}
 .composer-titre strong{font-size:15px}
-.publication{
-background:white;
-border:1px solid var(--bordure);
-border-radius:18px;
-padding:18px;
-margin:16px 0;
-box-shadow:0 3px 14px rgba(0,0,0,.035);
-}
-.entete-publication{
-display:flex;
-align-items:center;
-gap:11px;
-margin-bottom:13px;
-cursor:pointer;
-}
-.photo-profil,.initiale-profil{
-width:45px;
-height:45px;
-min-width:45px;
-border-radius:50%;
-}
-.photo-profil{
-object-fit:cover;
-border:2px solid #d9eee2;
-}
-.initiale-profil{
-background:var(--vert);
-color:white;
-display:flex;
-align-items:center;
-justify-content:center;
-font-size:19px;
-font-weight:bold;
-}
-.infos-auteur{min-width:0;flex:1}
-.auteur{
-color:var(--texte);
-font-weight:bold;
-margin:0;
-overflow-wrap:anywhere;
-}
-.date{
-display:block;
-color:var(--gris);
-font-size:12px;
-margin-top:5px;
-}
+.publication{background:white;border:1px solid var(--bordure);
+border-radius:18px;padding:18px;margin:16px 0;
+box-shadow:0 3px 14px rgba(0,0,0,.035);scroll-margin-top:145px}
+.entete-publication{display:flex;align-items:center;gap:11px;margin-bottom:13px}
+.photo-profil,.initiale-profil{width:45px;height:45px;min-width:45px;border-radius:50%}
+.photo-profil{object-fit:cover;border:2px solid #d9eee2;cursor:pointer}
+.initiale-profil{background:var(--vert);color:white;display:flex;
+align-items:center;justify-content:center;font-size:19px;font-weight:bold;cursor:pointer}
+.infos-auteur{min-width:0;flex:1;cursor:pointer}
+.auteur{color:var(--texte);font-weight:bold;margin:0;overflow-wrap:anywhere}
+.date{display:block;color:var(--gris);font-size:12px;margin-top:5px}
 .options-publication{position:relative;margin-left:auto}
-.bouton-trois-points{
-background:transparent;
-color:var(--gris);
-font-size:24px;
-padding:3px 9px;
-}
-.menu-publication{
-display:none;
-position:absolute;
-right:0;
-top:38px;
-width:190px;
-background:white;
-border:1px solid var(--bordure);
-border-radius:12px;
-box-shadow:0 5px 20px rgba(0,0,0,.12);
-z-index:10;
-overflow:hidden;
-}
+.bouton-trois-points{background:transparent;color:var(--gris);
+font-size:24px;padding:3px 9px}
+.menu-publication{display:none;position:absolute;right:0;top:38px;width:195px;
+background:white;border:1px solid var(--bordure);border-radius:12px;
+box-shadow:0 5px 20px rgba(0,0,0,.12);z-index:10;overflow:hidden}
 .menu-publication.ouvert{display:block}
-.menu-publication button{
-display:block;
-width:100%;
-text-align:left;
-background:white;
-color:var(--texte);
-border-radius:0;
-padding:12px;
-font-weight:normal;
-}
+.menu-publication button{display:block;width:100%;text-align:left;
+background:white;color:var(--texte);border-radius:0;padding:12px;font-weight:normal}
 .menu-publication button:hover{background:var(--clair)}
-.photo-publication{
-width:100%;
-max-height:520px;
-object-fit:contain;
-border-radius:13px;
-margin-top:12px;
-background:#f1f3f2;
-}
-.actions{
-display:flex;
-align-items:center;
-justify-content:space-around;
-gap:8px;
-margin-top:15px;
-padding-top:12px;
-border-top:1px solid var(--bordure);
-flex-wrap:wrap;
-}
-.actions button{
-background:transparent;
-color:var(--gris);
-padding:9px 10px;
-font-size:14px;
-}
+.photo-publication{width:100%;max-height:520px;object-fit:contain;
+border-radius:13px;margin-top:12px;background:#f1f3f2}
+.actions{display:flex;align-items:center;justify-content:space-around;
+gap:8px;margin-top:15px;padding-top:12px;border-top:1px solid var(--bordure);
+flex-wrap:wrap}
+.actions button{background:transparent;color:var(--gris);padding:9px 10px;font-size:14px}
 .actions .bouton-like.aime{color:#e32655}
-.compteur{
-color:var(--gris);
-font-size:13px;
-}
-.actions-publication{
-display:flex;
-gap:9px;
-flex-wrap:wrap;
-margin:12px 0;
-}
-.bouton-action-publication{
-background:var(--clair);
-color:var(--vert);
-padding:9px 12px;
-font-size:13px;
-}
-.bouton-supprimer-publication{
-background:#fff0f0;
-color:#d93045;
-}
-.form-modification-publication{
-margin:12px 0;
-padding:12px;
-background:var(--fond);
-border-radius:12px;
-}
-.form-modification-publication textarea{
-min-height:90px;
-margin-bottom:10px;
-}
-.boutons-modification-publication{
-display:flex;
-gap:8px;
-flex-wrap:wrap;
-}
+.compteur{color:var(--gris);font-size:13px}
+.form-modification-publication{margin:12px 0;padding:12px;
+background:var(--fond);border-radius:12px}
+.form-modification-publication textarea{min-height:90px;margin-bottom:10px}
+.boutons-modification-publication{display:flex;gap:8px;flex-wrap:wrap}
 .bouton-annuler{background:#777}
-.commentaires{
-margin-top:15px;
-padding-top:14px;
-border-top:1px solid var(--bordure);
-}
+.commentaires{margin-top:15px;padding-top:14px;border-top:1px solid var(--bordure)}
 .commentaires h3{font-size:16px;margin:0 0 12px}
-.commentaire{
-background:var(--fond);
-border-radius:12px;
-padding:11px;
-margin:8px 0;
-}
-.entete-commentaire{
-display:flex;
-align-items:center;
-gap:8px;
-margin-bottom:8px;
-cursor:pointer;
-}
-.photo-commentaire,.initiale-commentaire{
-width:34px;
-height:34px;
-min-width:34px;
-border-radius:50%;
-}
+.commentaire{background:var(--fond);border-radius:12px;padding:11px;margin:8px 0}
+.entete-commentaire{display:flex;align-items:center;gap:8px;margin-bottom:8px;cursor:pointer}
+.photo-commentaire,.initiale-commentaire{width:34px;height:34px;min-width:34px;border-radius:50%}
 .photo-commentaire{object-fit:cover}
-.initiale-commentaire{
-background:var(--vert);
-color:white;
-display:flex;
-align-items:center;
-justify-content:center;
-font-weight:bold;
-}
-.commentaire-auteur{
-color:var(--texte);
-font-weight:bold;
-font-size:13px;
-margin:0;
-}
+.initiale-commentaire{background:var(--vert);color:white;display:flex;
+align-items:center;justify-content:center;font-weight:bold}
+.commentaire-auteur{color:var(--texte);font-weight:bold;font-size:13px;margin:0}
 .commentaire-texte{margin:0;overflow-wrap:anywhere}
 .aucun-commentaire{color:var(--gris);font-size:14px}
-.bouton-repondre{
-background:transparent;
-color:var(--vert);
-padding:7px 0;
-font-size:13px;
-}
-.zone-reponses{
-margin:10px 0 5px 25px;
-padding-left:12px;
-border-left:3px solid #cce8d7;
-}
-.reponse{
-background:var(--clair);
-border-radius:10px;
-padding:10px;
-margin:8px 0;
-}
-.form-commentaire,.form-reponse{
-display:flex;
-gap:8px;
-margin-top:12px;
-}
+.bouton-repondre{background:transparent;color:var(--vert);padding:7px 0;font-size:13px}
+.zone-reponses{margin:10px 0 5px 25px;padding-left:12px;border-left:3px solid #cce8d7}
+.reponse{background:var(--clair);border-radius:10px;padding:10px;margin:8px 0}
+.form-commentaire,.form-reponse{display:flex;gap:8px;margin-top:12px}
 .form-commentaire input,.form-reponse input,.form-modification input{
-flex:1;
-min-width:0;
-padding:11px;
-border:1px solid var(--bordure);
-border-radius:11px;
-font-size:14px;
-}
+flex:1;min-width:0;padding:11px;border:1px solid var(--bordure);
+border-radius:11px;font-size:14px}
 .form-commentaire button,.form-reponse button{padding:10px 14px}
 .form-reponse{margin:8px 0 12px 25px}
-.actions-commentaire{
-display:flex;
-gap:14px;
-flex-wrap:wrap;
-margin-top:7px;
-}
-.bouton-action-commentaire{
-background:transparent;
-color:var(--vert);
-padding:5px 0;
-font-size:13px;
-}
+.actions-commentaire{display:flex;gap:14px;flex-wrap:wrap;margin-top:7px}
+.bouton-action-commentaire{background:transparent;color:var(--vert);padding:5px 0;font-size:13px}
 .bouton-supprimer{color:#d93045}
-.form-modification{
-display:flex;
-gap:8px;
-margin-top:10px;
-}
+.form-modification{display:flex;gap:8px;margin-top:10px}
 .form-modification button{padding:9px 12px;font-size:13px}
 #message{color:var(--vert);font-weight:bold}
-.menu-inferieur{
-position:fixed;
-bottom:0;
-left:0;
-width:100%;
-background:white;
-border-top:1px solid var(--bordure);
-display:flex;
-justify-content:space-around;
-align-items:center;
-padding:9px 4px;
-z-index:50;
-box-shadow:0 -3px 15px rgba(0,0,0,.05);
-}
-.menu-inferieur a{
-color:var(--gris);
-text-decoration:none;
-font-size:11px;
-font-weight:bold;
-display:flex;
-flex-direction:column;
-align-items:center;
-gap:4px;
-min-width:48px;
-}
+.etat-fil{font-size:14px;color:var(--gris);margin:0 0 12px}
+.menu-inferieur{position:fixed;bottom:0;left:0;width:100%;background:white;
+border-top:1px solid var(--bordure);display:flex;justify-content:space-around;
+align-items:center;padding:9px 4px;z-index:50;box-shadow:0 -3px 15px rgba(0,0,0,.05)}
+.menu-inferieur a,.menu-inferieur button{color:var(--gris);text-decoration:none;
+font-size:11px;font-weight:bold;display:flex;flex-direction:column;
+align-items:center;gap:4px;min-width:48px;background:transparent;
+border:0;padding:0}
 .menu-inferieur .icone{font-size:22px}
 .menu-inferieur .actif{color:var(--vert)}
-.menu-inferieur .ajouter{
-background:var(--vert);
-color:white;
-width:43px;
-height:43px;
-border-radius:14px;
-display:flex;
-align-items:center;
-justify-content:center;
-font-size:27px;
-}
+.menu-inferieur .ajouter{background:var(--vert);color:white;width:43px;height:43px;
+border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:27px}
 @media(max-width:600px){
-header{padding:12px}
-.logo{font-size:24px}
-.recherche{width:125px;padding:9px}
-nav{
-justify-content:flex-start;
-gap:22px;
-top:60px;
-}
+header{padding:12px}.logo{font-size:24px}.recherche{width:125px;padding:9px}
+nav{justify-content:flex-start;gap:22px;top:60px}
 main{margin:14px auto;padding:0 8px}
 .card{padding:15px;border-radius:14px}
 .publication{padding:14px;border-radius:14px}
-.form-commentaire,.form-reponse,.form-modification{
-flex-direction:column;
-}
-.form-commentaire button,.form-reponse button,.form-modification button{
-width:100%;
-}
+.form-commentaire,.form-reponse,.form-modification{flex-direction:column}
+.form-commentaire button,.form-reponse button,.form-modification button{width:100%}
 .zone-reponses,.form-reponse{margin-left:12px}
 }
 </style>
@@ -447,13 +147,12 @@ width:100%;
 
 <nav>
     <a href="live.html">🔴 Live</a>
-    <a href="feed.html" class="actif">Communauté</a>
-    <a href="#publications">Suivis</a>
-    <a href="#publications">Pour toi</a>
+    <button type="button" data-filtre="communaute" class="actif">Communauté</button>
+    <button type="button" data-filtre="suivis">Suivis</button>
+    <button type="button" data-filtre="pourtoi">Pour toi</button>
 </nav>
 
 <main>
-
     <section class="card">
         <h2>Bienvenue dans CONNECTA 💚</h2>
         <p>Le réseau social qui rapproche les personnes. Partage tes idées, tes photos et tes moments avec ta communauté.</p>
@@ -464,7 +163,6 @@ width:100%;
             <div class="initiale-profil">C</div>
             <strong>Quoi de neuf aujourd'hui ?</strong>
         </div>
-
         <form id="formPublication">
             <textarea id="contenu" placeholder="Partage quelque chose avec ta communauté..."></textarea>
             <p>📸 Ajouter une photo</p>
@@ -475,41 +173,36 @@ width:100%;
         <p id="message"></p>
     </section>
 
-    <section class="card">
-        <h2>🌍 Fil d'actualité</h2>
+    <section class="card" id="fil">
+        <h2 id="titreFil">🌍 Communauté</h2>
+        <p class="etat-fil" id="descriptionFil">Toutes les publications des membres de CONNECTA.</p>
         <div id="publications">Chargement des publications...</div>
     </section>
-
 </main>
 
 <div class="menu-inferieur">
     <a href="feed.html" class="actif">
-        <span class="icone">⌂</span>
-        Accueil
+        <span class="icone">⌂</span>Accueil
     </a>
     <a href="profile.html">
-        <span class="icone">👥</span>
-        Amis
+        <span class="icone">👥</span>Amis
     </a>
-    <a href="#creer">
-        <span class="ajouter">＋</span>
-        Publier
+    <a href="#creer" id="boutonBasPublier">
+        <span class="ajouter">＋</span>Publier
     </a>
     <a href="messages.html">
-        <span class="icone">💬</span>
-        Messages
+        <span class="icone">💬</span>Messages
     </a>
     <a href="profile.html">
-        <span class="icone">👤</span>
-        Profil
+        <span class="icone">👤</span>Profil
     </a>
 </div>
 
 <script>
 const SUPABASE_URL = "https://apngyvwcmxemynrlozmf.supabase.co";
 const SUPABASE_KEY = "sb_publishable_vQvX-SZQcRbz2GnWOQHKig_Yu3TQIfA";
-
 const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
 const formulaire = document.getElementById("formPublication");
 const publications = document.getElementById("publications");
 const message = document.getElementById("message");
@@ -518,6 +211,8 @@ const boutonPublier = document.getElementById("boutonPublier");
 let utilisateur = null;
 let publicationsEnCours = false;
 let profils = {};
+let filtreActif = "communaute";
+let rechercheActuelle = "";
 
 function afficherDate(date){
     return new Date(date).toLocaleString("fr-FR");
@@ -528,35 +223,65 @@ function ouvrirProfil(userId){
     window.location.href="voir-profil.html?id="+encodeURIComponent(userId);
 }
 
+function changerFil(nouveauFil){
+    if(!["communaute","suivis","pourtoi"].includes(nouveauFil))return;
+    if(filtreActif===nouveauFil && publicationsEnCours)return;
+
+    filtreActif=nouveauFil;
+
+    document.querySelectorAll("nav button[data-filtre]").forEach(b=>{
+        b.classList.toggle("actif",b.dataset.filtre===nouveauFil);
+    });
+
+    const titres={
+        communaute:"🌍 Communauté",
+        suivis:"👥 Suivis",
+        pourtoi:"✨ Pour toi"
+    };
+    const descriptions={
+        communaute:"Toutes les publications des membres de CONNECTA.",
+        suivis:"Les publications des personnes que tu suis et les tiennes.",
+        pourtoi:"Les publications qui suscitent le plus d'intérêt dans la communauté."
+    };
+
+    document.getElementById("titreFil").textContent=titres[nouveauFil];
+    document.getElementById("descriptionFil").textContent=descriptions[nouveauFil];
+    chargerPublications();
+}
+
+document.querySelectorAll("nav button[data-filtre]").forEach(b=>{
+    b.addEventListener("click",()=>changerFil(b.dataset.filtre));
+});
+
 function creerEnteteProfil(profil,userId,date){
     const entete=document.createElement("div");
     entete.className="entete-publication";
-    entete.addEventListener("click",()=>ouvrirProfil(userId));
 
     const nom=profil?.full_name||"Membre CONNECTA";
     const photo=profil?.avatar_url;
 
+    let avatar;
     if(photo){
-        const image=document.createElement("img");
-        image.className="photo-profil";
-        image.src=photo;
-        image.alt="Photo de "+nom;
-        image.onerror=function(){
+        avatar=document.createElement("img");
+        avatar.className="photo-profil";
+        avatar.src=photo;
+        avatar.alt="Photo de "+nom;
+        avatar.onerror=()=>{
             const initiale=document.createElement("div");
             initiale.className="initiale-profil";
             initiale.textContent=nom.charAt(0).toUpperCase();
-            image.replaceWith(initiale);
+            avatar.replaceWith(initiale);
         };
-        entete.appendChild(image);
     }else{
-        const initiale=document.createElement("div");
-        initiale.className="initiale-profil";
-        initiale.textContent=nom.charAt(0).toUpperCase();
-        entete.appendChild(initiale);
+        avatar=document.createElement("div");
+        avatar.className="initiale-profil";
+        avatar.textContent=nom.charAt(0).toUpperCase();
     }
+    avatar.addEventListener("click",()=>ouvrirProfil(userId));
 
     const infos=document.createElement("div");
     infos.className="infos-auteur";
+    infos.addEventListener("click",()=>ouvrirProfil(userId));
 
     const nomAuteur=document.createElement("p");
     nomAuteur.className="auteur";
@@ -567,7 +292,7 @@ function creerEnteteProfil(profil,userId,date){
     datePublication.textContent=afficherDate(date);
 
     infos.append(nomAuteur,datePublication);
-    entete.appendChild(infos);
+    entete.append(avatar,infos);
     return entete;
 }
 
@@ -577,35 +302,48 @@ function creerEnteteCommentaire(profil,userId){
     entete.addEventListener("click",()=>ouvrirProfil(userId));
 
     const nom=profil?.full_name||"Membre CONNECTA";
+    let avatar;
 
     if(profil?.avatar_url){
-        const image=document.createElement("img");
-        image.className="photo-commentaire";
-        image.src=profil.avatar_url;
-        image.alt="Photo de "+nom;
-        image.onerror=function(){
+        avatar=document.createElement("img");
+        avatar.className="photo-commentaire";
+        avatar.src=profil.avatar_url;
+        avatar.alt="Photo de "+nom;
+        avatar.onerror=()=>{
             const initiale=document.createElement("div");
             initiale.className="initiale-commentaire";
             initiale.textContent=nom.charAt(0).toUpperCase();
-            image.replaceWith(initiale);
+            avatar.replaceWith(initiale);
         };
-        entete.appendChild(image);
     }else{
-        const initiale=document.createElement("div");
-        initiale.className="initiale-commentaire";
-        initiale.textContent=nom.charAt(0).toUpperCase();
-        entete.appendChild(initiale);
+        avatar=document.createElement("div");
+        avatar.className="initiale-commentaire";
+        avatar.textContent=nom.charAt(0).toUpperCase();
     }
 
     const nomAuteur=document.createElement("p");
     nomAuteur.className="commentaire-auteur";
     nomAuteur.textContent=nom;
-    entete.appendChild(nomAuteur);
+    entete.append(avatar,nomAuteur);
     return entete;
 }
 
+async function copierLienPublication(post){
+    const lien=window.location.origin+window.location.pathname+"#publication-"+post.id;
+    try{
+        if(navigator.clipboard && window.isSecureContext){
+            await navigator.clipboard.writeText(lien);
+            alert("Lien de la publication copié !");
+        }else{
+            window.prompt("Copie ce lien :",lien);
+        }
+    }catch(error){
+        window.prompt("Copie ce lien :",lien);
+    }
+}
+
 async function partagerPublication(post){
-    const lien=window.location.origin+"/feed.html#publication-"+post.id;
+    const lien=window.location.origin+window.location.pathname+"#publication-"+post.id;
     try{
         if(navigator.share){
             await navigator.share({
@@ -613,20 +351,33 @@ async function partagerPublication(post){
                 text:post.content||"Découvre cette publication sur CONNECTA",
                 url:lien
             });
-        }else if(navigator.clipboard){
-            await navigator.clipboard.writeText(lien);
-            alert("Lien de la publication copié !");
         }else{
-            prompt("Copie ce lien :",lien);
+            await copierLienPublication(post);
         }
     }catch(error){
-        if(error.name!=="AbortError"){
-            alert("Impossible de partager cette publication.");
-        }
+        if(error.name!=="AbortError")alert("Impossible de partager cette publication.");
     }
 }
 
-function creerActionsPublication(post,conteneur){
+async function basculerJ'aime(postId,dejaAime){
+    const {data,error:sessionError}=await supabaseClient.auth.getSession();
+    if(sessionError)throw sessionError;
+    const membre=data.session?.user;
+    if(!membre)throw new Error("Connecte-toi pour aimer.");
+
+    if(dejaAime){
+        const {error}=await supabaseClient.from("likes")
+            .delete().eq("post_id",postId).eq("user_id",membre.id);
+        if(error)throw error;
+    }else{
+        const {error}=await supabaseClient.from("likes")
+            .insert({post_id:postId,user_id:membre.id});
+        if(error)throw error;
+    }
+    await chargerPublications();
+}
+
+function creerActionsPublication(post,conteneur,etatLike){
     const zone=document.createElement("div");
     zone.className="options-publication";
 
@@ -639,24 +390,43 @@ function creerActionsPublication(post,conteneur){
     const menu=document.createElement("div");
     menu.className="menu-publication";
 
+    const boutonLike=document.createElement("button");
+    boutonLike.textContent=etatLike.dejaAime?"❤️ Retirer mon J'aime":"♡ J'aime";
+    boutonLike.addEventListener("click",async()=>{
+        menu.classList.remove("ouvert");
+        try{
+            await basculerJ'aime(post.id,etatLike.dejaAime);
+        }catch(error){
+            alert("Erreur : "+error.message);
+        }
+    });
+
+    const boutonCommenter=document.createElement("button");
+    boutonCommenter.textContent="💬 Commenter";
+    boutonCommenter.addEventListener("click",()=>{
+        menu.classList.remove("ouvert");
+        const champ=conteneur.querySelector(".form-commentaire input");
+        if(champ){
+            champ.focus();
+            champ.scrollIntoView({behavior:"smooth",block:"center"});
+        }
+    });
+
     const boutonPartager=document.createElement("button");
     boutonPartager.textContent="↗ Partager";
-    boutonPartager.addEventListener("click",()=>partagerPublication(post));
+    boutonPartager.addEventListener("click",()=>{
+        menu.classList.remove("ouvert");
+        partagerPublication(post);
+    });
 
     const boutonCopier=document.createElement("button");
     boutonCopier.textContent="🔗 Copier le lien";
-    boutonCopier.addEventListener("click",async()=>{
-        const lien=window.location.origin+"/feed.html#publication-"+post.id;
-        try{
-            await navigator.clipboard.writeText(lien);
-            alert("Lien copié !");
-        }catch(error){
-            prompt("Copie ce lien :",lien);
-        }
+    boutonCopier.addEventListener("click",()=>{
         menu.classList.remove("ouvert");
+        copierLienPublication(post);
     });
 
-    menu.append(boutonPartager,boutonCopier);
+    menu.append(boutonLike,boutonCommenter,boutonPartager,boutonCopier);
 
     if(post.user_id===utilisateur.id){
         const boutonModifier=document.createElement("button");
@@ -688,8 +458,9 @@ function creerActionsPublication(post,conteneur){
 
     bouton.addEventListener("click",event=>{
         event.stopPropagation();
-        document.querySelectorAll(".menu-publication.ouvert")
-            .forEach(m=>{if(m!==menu)m.classList.remove("ouvert")});
+        document.querySelectorAll(".menu-publication.ouvert").forEach(m=>{
+            if(m!==menu)m.classList.remove("ouvert");
+        });
         menu.classList.toggle("ouvert");
     });
 
@@ -764,10 +535,7 @@ async function envoyerCommentaire(postId,contenu,parentId=null){
     if(!membre)throw new Error("Connecte-toi pour commenter.");
 
     const {error}=await supabaseClient.from("comments").insert({
-        post_id:postId,
-        user_id:membre.id,
-        content:contenu,
-        parent_id:parentId
+        post_id:postId,user_id:membre.id,content:contenu,parent_id:parentId
     });
     if(error)throw error;
     await chargerPublications();
@@ -866,6 +634,206 @@ function creerActionsCommentaire(commentaire,conteneur){
     });
 }
 
+function construireCommentaires(post,commentaires){
+    const zone=document.createElement("div");
+    zone.className="commentaires";
+
+    const titre=document.createElement("h3");
+    titre.textContent="💬 Commentaires";
+    zone.appendChild(titre);
+
+    const liste=document.createElement("div");
+    const commentairesPost=commentaires.filter(c=>c.post_id===post.id);
+    const principaux=commentairesPost.filter(c=>c.parent_id===null);
+
+    if(principaux.length===0){
+        const aucun=document.createElement("p");
+        aucun.className="aucun-commentaire";
+        aucun.textContent="Aucun commentaire pour le moment.";
+        liste.appendChild(aucun);
+    }
+
+    for(const commentaire of principaux){
+        const ligne=document.createElement("div");
+        ligne.className="commentaire";
+        ligne.appendChild(creerEnteteCommentaire(
+            profils[commentaire.user_id],commentaire.user_id
+        ));
+
+        const texte=document.createElement("p");
+        texte.className="commentaire-texte";
+        texte.textContent=commentaire.content;
+        ligne.appendChild(texte);
+        creerActionsCommentaire(commentaire,ligne);
+
+        const boutonRepondre=document.createElement("button");
+        boutonRepondre.type="button";
+        boutonRepondre.className="bouton-repondre";
+        boutonRepondre.textContent="↩ Répondre";
+        ligne.appendChild(boutonRepondre);
+
+        const zoneReponses=document.createElement("div");
+        zoneReponses.className="zone-reponses";
+
+        const reponses=commentairesPost.filter(r=>r.parent_id===commentaire.id);
+        for(const reponse of reponses){
+            const bloc=document.createElement("div");
+            bloc.className="reponse";
+            bloc.appendChild(creerEnteteCommentaire(
+                profils[reponse.user_id],reponse.user_id
+            ));
+
+            const texteReponse=document.createElement("p");
+            texteReponse.className="commentaire-texte";
+            texteReponse.textContent=reponse.content;
+            bloc.appendChild(texteReponse);
+            creerActionsCommentaire(reponse,bloc);
+            zoneReponses.appendChild(bloc);
+        }
+        ligne.appendChild(zoneReponses);
+
+        const formReponse=document.createElement("form");
+        formReponse.className="form-reponse";
+        formReponse.style.display="none";
+
+        const inputReponse=document.createElement("input");
+        inputReponse.type="text";
+        inputReponse.placeholder="Écrire une réponse...";
+        inputReponse.maxLength=1000;
+        inputReponse.required=true;
+
+        const boutonEnvoyer=document.createElement("button");
+        boutonEnvoyer.type="submit";
+        boutonEnvoyer.textContent="Envoyer";
+
+        formReponse.append(inputReponse,boutonEnvoyer);
+
+        boutonRepondre.addEventListener("click",()=>{
+            const visible=formReponse.style.display!=="none";
+            formReponse.style.display=visible?"none":"flex";
+            if(!visible)inputReponse.focus();
+        });
+
+        formReponse.addEventListener("submit",async event=>{
+            event.preventDefault();
+            const texte=inputReponse.value.trim();
+            if(!texte)return;
+            boutonEnvoyer.disabled=true;
+            try{
+                await envoyerCommentaire(post.id,texte,commentaire.id);
+            }catch(error){
+                alert("Impossible d'envoyer la réponse : "+error.message);
+                boutonEnvoyer.disabled=false;
+            }
+        });
+
+        ligne.appendChild(formReponse);
+        liste.appendChild(ligne);
+    }
+
+    zone.appendChild(liste);
+
+    const formCommentaire=document.createElement("form");
+    formCommentaire.className="form-commentaire";
+
+    const input=document.createElement("input");
+    input.type="text";
+    input.placeholder="Écrire un commentaire...";
+    input.maxLength=1000;
+    input.required=true;
+
+    const bouton=document.createElement("button");
+    bouton.type="submit";
+    bouton.textContent="Envoyer";
+
+    formCommentaire.append(input,bouton);
+
+    formCommentaire.addEventListener("submit",async event=>{
+        event.preventDefault();
+        const texte=input.value.trim();
+        if(!texte)return;
+        bouton.disabled=true;
+        try{
+            await envoyerCommentaire(post.id,texte,null);
+        }catch(error){
+            alert("Impossible d'envoyer le commentaire : "+error.message);
+            bouton.disabled=false;
+        }
+    });
+
+    zone.appendChild(formCommentaire);
+    return zone;
+}
+
+function afficherPublication(post,likes,commentaires){
+    const publication=document.createElement("div");
+    publication.className="publication";
+    publication.id="publication-"+post.id;
+
+    const entete=creerEnteteProfil(profils[post.user_id],post.user_id,post.created_at);
+    publication.appendChild(entete);
+
+    const likesPost=likes.filter(l=>l.post_id===post.id);
+    const dejaAime=likesPost.some(l=>l.user_id===utilisateur.id);
+    const etatLike={dejaAime};
+
+    creerActionsPublication(post,publication,etatLike);
+
+    if(post.content){
+        const texte=document.createElement("p");
+        texte.textContent=post.content;
+        publication.appendChild(texte);
+    }
+
+    if(post.image){
+        const image=document.createElement("img");
+        image.className="photo-publication";
+        image.src=post.image;
+        image.alt="Photo publiée sur CONNECTA";
+        publication.appendChild(image);
+    }
+
+    const actions=document.createElement("div");
+    actions.className="actions";
+
+    const boutonLike=document.createElement("button");
+    boutonLike.className="bouton-like"+(dejaAime?" aime":"");
+    boutonLike.textContent=dejaAime?"❤️ J'aime":"♡ J'aime";
+    boutonLike.addEventListener("click",async()=>{
+        boutonLike.disabled=true;
+        try{
+            await basculerJ'aime(post.id,etatLike.dejaAime);
+        }catch(error){
+            alert("Erreur : "+error.message);
+            boutonLike.disabled=false;
+        }
+    });
+
+    const boutonCommenter=document.createElement("button");
+    boutonCommenter.textContent="💬 Commenter";
+
+    const boutonPartager=document.createElement("button");
+    boutonPartager.textContent="↗ Partager";
+    boutonPartager.addEventListener("click",()=>partagerPublication(post));
+
+    const compteur=document.createElement("span");
+    compteur.className="compteur";
+    compteur.textContent=likesPost.length+" J'aime";
+
+    actions.append(boutonLike,boutonCommenter,boutonPartager,compteur);
+    publication.appendChild(actions);
+
+    const zoneCommentaires=construireCommentaires(post,commentaires);
+    boutonCommenter.addEventListener("click",()=>{
+        const champ=zoneCommentaires.querySelector(".form-commentaire input");
+        champ.focus();
+        zoneCommentaires.scrollIntoView({behavior:"smooth",block:"center"});
+    });
+
+    publication.appendChild(zoneCommentaires);
+    return publication;
+}
+
 async function chargerPublications(){
     if(publicationsEnCours)return;
     publicationsEnCours=true;
@@ -894,246 +862,78 @@ async function chargerPublications(){
             .order("created_at",{ascending:true});
         if(commentairesError)throw commentairesError;
 
+        let postsAffiches=[...(posts||[])];
+
+        /* FIL SUIVIS : les personnes suivies et ses propres publications */
+        if(filtreActif==="suivis"){
+            const {data:suivis,error:suivisError}=await supabaseClient
+                .from("follows")
+                .select("following_id")
+                .eq("follower_id",utilisateur.id);
+
+            if(suivisError)throw new Error(
+                "Impossible de charger tes suivis. Vérifie que la table follows existe dans Supabase. Détail : "+suivisError.message
+            );
+
+            const idsSuivis=new Set((suivis||[]).map(s=>s.following_id));
+            idsSuivis.add(utilisateur.id);
+            postsAffiches=postsAffiches.filter(p=>idsSuivis.has(p.user_id));
+        }
+
+        /* FIL POUR TOI : classement selon les réactions et la fraîcheur */
+        if(filtreActif==="pourtoi"){
+            const maintenant=Date.now();
+            postsAffiches.sort((a,b)=>{
+                function score(post){
+                    const nbLikes=likes.filter(l=>l.post_id===post.id).length;
+                    const nbCommentaires=commentaires.filter(c=>c.post_id===post.id).length;
+                    const ageHeures=Math.max(0,(maintenant-new Date(post.created_at).getTime())/3600000);
+                    const fraicheur=10/(1+ageHeures/24);
+                    return nbLikes*3+nbCommentaires*2+fraicheur;
+                }
+                return score(b)-score(a);
+            });
+        }
+
         const idsAuteurs=[...new Set([
-            ...(posts||[]).map(p=>p.user_id),
-            ...(commentaires||[]).map(c=>c.user_id)
+            ...postsAffiches.map(p=>p.user_id),
+            ...commentaires.filter(c=>postsAffiches.some(p=>p.id===c.post_id)).map(c=>c.user_id)
         ].filter(Boolean))];
 
         profils={};
         if(idsAuteurs.length){
-            const {data:donneesProfils,error:profilsError}=await supabaseClient.from("profiles")
-                .select("id,full_name,avatar_url").in("id",idsAuteurs);
+            const {data:donneesProfils,error:profilsError}=await supabaseClient
+                .from("profiles")
+                .select("id,full_name,avatar_url")
+                .in("id",idsAuteurs);
             if(profilsError)throw profilsError;
             for(const profil of donneesProfils||[])profils[profil.id]=profil;
         }
 
         publications.innerHTML="";
 
-        if(!posts||posts.length===0){
-            publications.textContent="Aucune publication pour le moment.";
+        if(postsAffiches.length===0){
+            const vide=document.createElement("p");
+            vide.className="aucun-commentaire";
+            vide.textContent=filtreActif==="suivis"
+                ?"Tu ne suis encore personne, ou les personnes que tu suis n'ont pas encore publié. Découvre les membres dans Communauté."
+                :"Aucune publication pour le moment.";
+            publications.appendChild(vide);
             return;
         }
 
-        for(const post of posts){
-            const publication=document.createElement("div");
-            publication.className="publication";
-            publication.id="publication-"+post.id;
-
-            publication.appendChild(creerEnteteProfil(
-                profils[post.user_id],post.user_id,post.created_at
-            ));
-
-            creerActionsPublication(post,publication);
-
-            if(post.content){
-                const texte=document.createElement("p");
-                texte.textContent=post.content;
-                publication.appendChild(texte);
-            }
-
-            if(post.image){
-                const image=document.createElement("img");
-                image.className="photo-publication";
-                image.src=post.image;
-                image.alt="Photo publiée sur CONNECTA";
-                publication.appendChild(image);
-            }
-
-            const likesDeCettePublication=(likes||[]).filter(l=>l.post_id===post.id);
-            const dejaAime=likesDeCettePublication.some(l=>l.user_id===utilisateur.id);
-
-            const actions=document.createElement("div");
-            actions.className="actions";
-
-            const boutonLike=document.createElement("button");
-            boutonLike.className="bouton-like"+(dejaAime?" aime":"");
-            boutonLike.textContent=dejaAime?"❤️ J'aime":"♡ J'aime";
-
-            const boutonCommenter=document.createElement("button");
-            boutonCommenter.textContent="💬 Commenter";
-
-            const boutonPartager=document.createElement("button");
-            boutonPartager.textContent="↗ Partager";
-            boutonPartager.addEventListener("click",()=>partagerPublication(post));
-
-            const compteur=document.createElement("span");
-            compteur.className="compteur";
-            compteur.textContent=likesDeCettePublication.length+" J'aime";
-
-            boutonLike.addEventListener("click",async()=>{
-                boutonLike.disabled=true;
-                try{
-                    const {data,error:sessionError}=await supabaseClient.auth.getSession();
-                    if(sessionError)throw sessionError;
-                    const membre=data.session?.user;
-                    if(!membre)throw new Error("Connecte-toi pour aimer.");
-
-                    if(dejaAime){
-                        const {error}=await supabaseClient.from("likes")
-                            .delete().eq("post_id",post.id).eq("user_id",membre.id);
-                        if(error)throw error;
-                    }else{
-                        const {error}=await supabaseClient.from("likes")
-                            .insert({post_id:post.id,user_id:membre.id});
-                        if(error)throw error;
-                    }
-                    await chargerPublications();
-                }catch(error){
-                    alert("Erreur : "+error.message);
-                    boutonLike.disabled=false;
-                }
-            });
-
-            actions.append(boutonLike,boutonCommenter,boutonPartager,compteur);
-            publication.appendChild(actions);
-
-            const zoneCommentaires=document.createElement("div");
-            zoneCommentaires.className="commentaires";
-
-            const titreCommentaires=document.createElement("h3");
-            titreCommentaires.textContent="💬 Commentaires";
-            zoneCommentaires.appendChild(titreCommentaires);
-
-            const listeCommentaires=document.createElement("div");
-            const commentairesDeCettePublication=(commentaires||[])
-                .filter(c=>c.post_id===post.id);
-            const commentairesPrincipaux=commentairesDeCettePublication
-                .filter(c=>c.parent_id===null);
-
-            if(commentairesPrincipaux.length===0){
-                const aucun=document.createElement("p");
-                aucun.className="aucun-commentaire";
-                aucun.textContent="Aucun commentaire pour le moment.";
-                listeCommentaires.appendChild(aucun);
-            }
-
-            for(const commentaire of commentairesPrincipaux){
-                const ligne=document.createElement("div");
-                ligne.className="commentaire";
-
-                ligne.appendChild(creerEnteteCommentaire(
-                    profils[commentaire.user_id],commentaire.user_id
-                ));
-
-                const texteCommentaire=document.createElement("p");
-                texteCommentaire.className="commentaire-texte";
-                texteCommentaire.textContent=commentaire.content;
-                ligne.appendChild(texteCommentaire);
-
-                creerActionsCommentaire(commentaire,ligne);
-
-                const boutonRepondre=document.createElement("button");
-                boutonRepondre.type="button";
-                boutonRepondre.className="bouton-repondre";
-                boutonRepondre.textContent="↩ Répondre";
-                ligne.appendChild(boutonRepondre);
-
-                const zoneReponses=document.createElement("div");
-                zoneReponses.className="zone-reponses";
-
-                const reponses=commentairesDeCettePublication
-                    .filter(r=>r.parent_id===commentaire.id);
-
-                for(const reponse of reponses){
-                    const blocReponse=document.createElement("div");
-                    blocReponse.className="reponse";
-                    blocReponse.appendChild(creerEnteteCommentaire(
-                        profils[reponse.user_id],reponse.user_id
-                    ));
-
-                    const texteReponse=document.createElement("p");
-                    texteReponse.className="commentaire-texte";
-                    texteReponse.textContent=reponse.content;
-                    blocReponse.appendChild(texteReponse);
-
-                    creerActionsCommentaire(reponse,blocReponse);
-                    zoneReponses.appendChild(blocReponse);
-                }
-
-                ligne.appendChild(zoneReponses);
-
-                const formReponse=document.createElement("form");
-                formReponse.className="form-reponse";
-                formReponse.style.display="none";
-
-                const inputReponse=document.createElement("input");
-                inputReponse.type="text";
-                inputReponse.placeholder="Écrire une réponse...";
-                inputReponse.maxLength=1000;
-                inputReponse.required=true;
-
-                const boutonEnvoyerReponse=document.createElement("button");
-                boutonEnvoyerReponse.type="submit";
-                boutonEnvoyerReponse.textContent="Envoyer";
-
-                formReponse.append(inputReponse,boutonEnvoyerReponse);
-
-                boutonRepondre.addEventListener("click",()=>{
-                    const visible=formReponse.style.display!=="none";
-                    formReponse.style.display=visible?"none":"flex";
-                    if(!visible)inputReponse.focus();
-                });
-
-                formReponse.addEventListener("submit",async event=>{
-                    event.preventDefault();
-                    const contenuReponse=inputReponse.value.trim();
-                    if(!contenuReponse)return;
-                    boutonEnvoyerReponse.disabled=true;
-                    try{
-                        await envoyerCommentaire(post.id,contenuReponse,commentaire.id);
-                    }catch(error){
-                        alert("Impossible d'envoyer la réponse : "+error.message);
-                        boutonEnvoyerReponse.disabled=false;
-                    }
-                });
-
-                ligne.appendChild(formReponse);
-                listeCommentaires.appendChild(ligne);
-            }
-
-            zoneCommentaires.appendChild(listeCommentaires);
-
-            const formCommentaire=document.createElement("form");
-            formCommentaire.className="form-commentaire";
-
-            const inputCommentaire=document.createElement("input");
-            inputCommentaire.type="text";
-            inputCommentaire.placeholder="Écrire un commentaire...";
-            inputCommentaire.maxLength=1000;
-            inputCommentaire.required=true;
-
-            const boutonEnvoyerCommentaire=document.createElement("button");
-            boutonEnvoyerCommentaire.type="submit";
-            boutonEnvoyerCommentaire.textContent="Envoyer";
-
-            formCommentaire.append(inputCommentaire,boutonEnvoyerCommentaire);
-
-            formCommentaire.addEventListener("submit",async event=>{
-                event.preventDefault();
-                const contenuCommentaire=inputCommentaire.value.trim();
-                if(!contenuCommentaire)return;
-                boutonEnvoyerCommentaire.disabled=true;
-                try{
-                    await envoyerCommentaire(post.id,contenuCommentaire,null);
-                }catch(error){
-                    alert("Impossible d'envoyer le commentaire : "+error.message);
-                    boutonEnvoyerCommentaire.disabled=false;
-                }
-            });
-
-            boutonCommenter.addEventListener("click",()=>{
-                inputCommentaire.focus();
-                formCommentaire.scrollIntoView({behavior:"smooth",block:"center"});
-            });
-
-            zoneCommentaires.appendChild(formCommentaire);
-            publication.appendChild(zoneCommentaires);
-            publications.appendChild(publication);
+        for(const post of postsAffiches){
+            publications.appendChild(afficherPublication(post,likes||[],commentaires||[]));
         }
 
-        const hash=window.location.hash;
-        if(hash.startsWith("#publication-")){
-            document.querySelector(hash)?.scrollIntoView({behavior:"smooth"});
+        appliquerRecherche();
+
+        if(window.location.hash.startsWith("#publication-")){
+            setTimeout(()=>{
+                document.querySelector(window.location.hash)?.scrollIntoView({
+                    behavior:"smooth"
+                });
+            },150);
         }
 
     }catch(error){
@@ -1141,6 +941,13 @@ async function chargerPublications(){
     }finally{
         publicationsEnCours=false;
     }
+}
+
+function appliquerRecherche(){
+    document.querySelectorAll(".publication").forEach(publication=>{
+        publication.style.display=publication.textContent.toLowerCase()
+            .includes(rechercheActuelle)?"":"none";
+    });
 }
 
 formulaire.addEventListener("submit",async event=>{
@@ -1192,6 +999,13 @@ formulaire.addEventListener("submit",async event=>{
 
         formulaire.reset();
         message.textContent="Ta publication a été enregistrée !";
+        filtreActif="communaute";
+        document.querySelectorAll("nav button[data-filtre]").forEach(b=>{
+            b.classList.toggle("actif",b.dataset.filtre==="communaute");
+        });
+        document.getElementById("titreFil").textContent="🌍 Communauté";
+        document.getElementById("descriptionFil").textContent=
+            "Toutes les publications des membres de CONNECTA.";
         await chargerPublications();
 
     }catch(error){
@@ -1202,17 +1016,21 @@ formulaire.addEventListener("submit",async event=>{
 });
 
 document.getElementById("recherche").addEventListener("input",event=>{
-    const recherche=event.target.value.toLowerCase().trim();
-    document.querySelectorAll(".publication").forEach(publication=>{
-        publication.style.display=publication.textContent.toLowerCase()
-            .includes(recherche)?"":"none";
-    });
+    rechercheActuelle=event.target.value.toLowerCase().trim();
+    appliquerRecherche();
+});
+
+document.getElementById("boutonBasPublier").addEventListener("click",()=>{
+    setTimeout(()=>{
+        document.getElementById("contenu").focus();
+    },200);
 });
 
 document.addEventListener("click",event=>{
     if(!event.target.closest(".options-publication")){
-        document.querySelectorAll(".menu-publication.ouvert")
-            .forEach(menu=>menu.classList.remove("ouvert"));
+        document.querySelectorAll(".menu-publication.ouvert").forEach(menu=>{
+            menu.classList.remove("ouvert");
+        });
     }
 });
 
