@@ -8,551 +8,648 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
-* { box-sizing: border-box; }
-
-body {
-    margin: 0;
-    font-family: Arial, sans-serif;
-    background: #f0f2f5;
-    color: #222;
-}
-
-header {
-    background: #16834a;
-    color: white;
-    padding: 18px;
-    text-align: center;
-}
-
-nav {
-    background: white;
-    padding: 14px;
-    text-align: center;
-}
-
-nav a {
-    color: #16834a;
-    text-decoration: none;
-    margin: 0 10px;
-    font-weight: bold;
-}
-
-.container {
-    display: flex;
-    max-width: 1100px;
-    height: 75vh;
-    min-height: 450px;
-    margin: 25px auto;
-    background: white;
-    border-radius: 12px;
-    overflow: hidden;
-    box-shadow: 0 2px 12px #00000015;
-}
-
-.contacts {
-    width: 35%;
-    min-width: 230px;
-    border-right: 1px solid #ddd;
-    padding: 15px;
-    overflow-y: auto;
-}
-
-.contacts h2 {
-    margin-top: 0;
-}
-
-#rechercheContact {
-    width: 100%;
-    padding: 12px;
-    border: 1px solid #ddd;
-    border-radius: 20px;
-    margin-bottom: 15px;
-}
-
-.contact {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 12px;
-    border-radius: 10px;
-    cursor: pointer;
-    margin-bottom: 7px;
-    background: #f5f7fa;
-}
-
-.contact:hover,
-.contact.actif {
-    background: #e1f3e8;
-}
-
-.photo {
-    width: 45px;
-    height: 45px;
-    border-radius: 50%;
-    object-fit: cover;
-    background: #ddd;
-}
-
-.info-contact {
-    min-width: 0;
-}
-
-.info-contact strong {
-    display: block;
-    overflow-wrap: anywhere;
-}
-
-.info-contact small {
-    color: #777;
-}
-
-.chat {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
-}
-
-.chat-header {
-    padding: 15px;
-    border-bottom: 1px solid #ddd;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    font-weight: bold;
-}
-
-.messages {
-    flex: 1;
-    padding: 20px;
-    overflow-y: auto;
-}
-
-.bubble {
-    background: #e8e8e8;
-    padding: 12px 15px;
-    border-radius: 15px;
-    margin-bottom: 12px;
-    max-width: 75%;
-    width: fit-content;
-    overflow-wrap: anywhere;
-}
-
-.mine {
-    background: #16834a;
-    color: white;
-    margin-left: auto;
-}
-
-.heure {
-    display: block;
-    text-align: right;
-    font-size: 10px;
-    margin-top: 5px;
-    opacity: .7;
-}
-
-.send {
-    display: flex;
-    padding: 15px;
-    border-top: 1px solid #ddd;
-    gap: 10px;
-}
-
-.send input {
-    flex: 1;
-    min-width: 0;
-    padding: 13px;
-    border: 1px solid #ccc;
-    border-radius: 25px;
-    outline: none;
-}
-
-.send button {
-    background: #16834a;
-    color: white;
-    border: none;
-    padding: 12px 20px;
-    border-radius: 25px;
-    cursor: pointer;
-}
-
-.send button:disabled {
-    opacity: .6;
-}
-
-#information {
-    padding: 15px;
-    text-align: center;
-    color: #16834a;
-}
-
-@media (max-width: 650px) {
-    .container {
-        height: 75vh;
-        margin: 10px;
-    }
-
-    .contacts {
-        width: 38%;
-        min-width: 115px;
-        padding: 8px;
-    }
-
-    .contact {
-        padding: 8px 4px;
-        gap: 5px;
-    }
-
-    .photo {
-        width: 35px;
-        height: 35px;
-    }
-
-    .info-contact small {
-        display: none;
-    }
-
-    .messages {
-        padding: 10px;
-    }
-
-    .bubble {
-        max-width: 90%;
-    }
-
-    .send {
-        padding: 8px;
-    }
-
-    .send button {
-        padding: 10px;
-    }
-
-    nav a {
-        margin: 0 5px;
-        font-size: 13px;
-    }
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f0f2f5;color:#222}
+header{background:#16834a;color:white;padding:15px;text-align:center}
+header h1{margin:0}
+header p{margin:5px 0 0}
+nav{background:white;padding:13px;text-align:center;box-shadow:0 2px 5px #0000000c}
+nav a{color:#16834a;text-decoration:none;margin:0 10px;font-weight:bold}
+.container{display:flex;max-width:1200px;height:78vh;min-height:500px;margin:20px auto;background:white;border-radius:14px;overflow:hidden;box-shadow:0 2px 12px #00000012}
+.sidebar{width:330px;max-width:40%;border-right:1px solid #ddd;display:flex;flex-direction:column}
+.sidebar-top{padding:15px;border-bottom:1px solid #eee}
+.sidebar-top h2{margin:0 0 12px}
+.tabs{display:flex;gap:7px;margin-bottom:12px}
+.tabs button{flex:1;padding:10px 5px;border:0;border-radius:20px;background:#eee;cursor:pointer;font-weight:bold}
+.tabs button.active{background:#16834a;color:white}
+#rechercheContact{width:100%;padding:12px;border:1px solid #ddd;border-radius:20px;outline:none}
+#listeContacts{overflow-y:auto;padding:10px;flex:1}
+.contact{display:flex;align-items:center;gap:10px;padding:11px;border-radius:10px;cursor:pointer;margin-bottom:6px;background:#f7f8fa}
+.contact:hover,.contact.actif{background:#e1f3e8}
+.photo{width:45px;height:45px;border-radius:50%;object-fit:cover;background:#ddd;flex-shrink:0}
+.info-contact{min-width:0;flex:1}
+.info-contact strong{display:block;overflow-wrap:anywhere}
+.info-contact small{color:#777}
+.chat{flex:1;display:flex;flex-direction:column;min-width:0}
+.chat-header{padding:13px 16px;border-bottom:1px solid #ddd;display:flex;align-items:center;gap:10px;min-height:72px}
+.chat-header .nom{flex:1;min-width:0}
+.chat-header strong{display:block;overflow-wrap:anywhere}
+.chat-header small{color:#777}
+.actions{display:flex;gap:7px}
+.actions button{border:0;background:#e8f5ed;color:#16834a;border-radius:50%;width:38px;height:38px;font-size:17px;cursor:pointer}
+.messages{flex:1;padding:20px;overflow-y:auto;background:#fafbfc}
+.bubble{background:#e8e8e8;padding:11px 14px;border-radius:15px;margin-bottom:12px;max-width:78%;width:fit-content;overflow-wrap:anywhere}
+.mine{background:#16834a;color:white;margin-left:auto}
+.sender-name{font-size:11px;font-weight:bold;margin-bottom:5px;color:#16834a}
+.mine .sender-name{color:#e2ffed}
+.heure{display:block;text-align:right;font-size:10px;margin-top:5px;opacity:.7}
+.send{display:flex;padding:12px;border-top:1px solid #ddd;gap:8px}
+.send input{flex:1;min-width:0;padding:13px;border:1px solid #ccc;border-radius:25px;outline:none}
+.send button{background:#16834a;color:white;border:0;padding:12px 19px;border-radius:25px;cursor:pointer}
+.send button:disabled{opacity:.5}
+#information{padding:12px;text-align:center;color:#16834a}
+.empty{text-align:center;color:#777;padding:25px 10px}
+#createGroupBtn{width:100%;padding:11px;border:0;border-radius:20px;background:#16834a;color:white;font-weight:bold;cursor:pointer;margin-top:10px}
+.modal{display:none;position:fixed;inset:0;background:#0008;z-index:10;align-items:center;justify-content:center;padding:15px}
+.modal.open{display:flex}
+.modal-content{background:white;border-radius:15px;padding:20px;width:100%;max-width:420px;max-height:85vh;overflow-y:auto}
+.modal-content h2{margin-top:0}
+.modal-content input[type=text]{width:100%;padding:12px;border:1px solid #ccc;border-radius:9px;margin-bottom:12px}
+.member-choice{display:flex;align-items:center;gap:10px;padding:9px;border-bottom:1px solid #eee}
+.member-choice img{width:35px;height:35px;border-radius:50%;object-fit:cover}
+.member-choice label{flex:1}
+.modal-buttons{display:flex;gap:10px;margin-top:15px}
+.modal-buttons button{flex:1;padding:12px;border:0;border-radius:20px;cursor:pointer}
+#confirmGroup{background:#16834a;color:white}
+#cancelGroup{background:#eee}
+@media(max-width:650px){
+.container{height:calc(100vh - 155px);min-height:430px;margin:8px;border-radius:10px}
+.sidebar{width:37%;max-width:37%}
+.sidebar-top{padding:9px}
+.sidebar-top h2{font-size:17px}
+.tabs{gap:4px}
+.tabs button{font-size:11px;padding:9px 3px}
+.contact{padding:8px 4px;gap:5px}
+.photo{width:35px;height:35px}
+.info-contact small{display:none}
+.chat-header{padding:9px}
+.chat-header .photo{width:36px;height:36px}
+.actions{gap:3px}
+.actions button{width:31px;height:31px;font-size:14px}
+.messages{padding:10px}
+.bubble{max-width:90%}
+.send{padding:8px}
+.send button{padding:10px}
+nav a{margin:0 5px;font-size:12px}
 }
 </style>
 </head>
 
 <body>
-
 <header>
-    <h1>CONNECTA 💬</h1>
-    <p>Ta messagerie personnelle</p>
+<h1>CONNECTA 💬</h1>
+<p>Reste connecté avec tes amis</p>
 </header>
 
 <nav>
-    <a href="feed.html">Accueil</a>
-    <a href="profile.html">Mon profil</a>
-    <a href="messages.html">Messages</a>
-    <a href="live.html">Direct</a>
+<a href="feed.html">Accueil</a>
+<a href="profile.html">Mon profil</a>
+<a href="messages.html">Messages</a>
+<a href="live.html">Direct</a>
 </nav>
 
 <div class="container">
+<aside class="sidebar">
+<div class="sidebar-top">
+<h2>Messages</h2>
 
-    <aside class="contacts">
-        <h2>Mes contacts</h2>
+<div class="tabs">
+<button id="tabPrive" class="active" onclick="changerOnglet('prive')">Privés</button>
+<button id="tabGroupes" onclick="changerOnglet('groupes')">Groupes</button>
+</div>
 
-        <input
-            type="text"
-            id="rechercheContact"
-            placeholder="Rechercher un membre..."
-            oninput="filtrerContacts()"
-        >
+<input id="rechercheContact" type="text" placeholder="Rechercher..." oninput="filtrerContacts()">
+<button id="createGroupBtn" onclick="ouvrirCreationGroupe()" style="display:none">＋ Créer un groupe</button>
+</div>
 
-        <div id="listeContacts">
-            Chargement des membres...
-        </div>
-    </aside>
+<div id="listeContacts">
+<div class="empty">Chargement...</div>
+</div>
+</aside>
 
-    <main class="chat">
+<main class="chat">
+<div class="chat-header">
+<img id="photoContact" class="photo" src="https://placehold.co/100x100?text=C" alt="Photo">
+<div class="nom">
+<strong id="nomContact">Bienvenue sur CONNECTA</strong>
+<small id="statutContact">Choisis une conversation</small>
+</div>
+<div class="actions">
+<button title="Appel audio" onclick="appelIndisponible()">☎</button>
+<button title="Appel vidéo" onclick="appelIndisponible()">📹</button>
+</div>
+</div>
 
-        <div class="chat-header">
-            <img id="photoContact"
-                 class="photo"
-                 src="https://placehold.co/100x100?text=Photo"
-                 alt="Photo">
+<div class="messages" id="zoneMessages">
+<div class="empty">Sélectionne un membre ou un groupe pour commencer.</div>
+</div>
 
-            <span id="nomContact">Choisis un membre</span>
-        </div>
-
-        <div class="messages" id="zoneMessages">
-            <p>Sélectionne un membre pour commencer une conversation.</p>
-        </div>
-
-        <div class="send">
-            <input
-                id="messageInput"
-                type="text"
-                placeholder="Écrire un message..."
-                disabled
-            >
-
-            <button id="boutonEnvoyer"
-                    onclick="envoyerMessage()"
-                    disabled>
-                Envoyer
-            </button>
-        </div>
-
-    </main>
+<div class="send">
+<input id="messageInput" type="text" placeholder="Écrire un message..." disabled>
+<button id="boutonEnvoyer" onclick="envoyerMessage()" disabled>Envoyer</button>
+</div>
+</main>
 </div>
 
 <p id="information">Connexion à CONNECTA...</p>
+
+<div class="modal" id="modalGroupe">
+<div class="modal-content">
+<h2>Créer un groupe 👥</h2>
+<p>Choisis un nom pour ton groupe.</p>
+<input type="text" id="nomNouveauGroupe" placeholder="Nom du groupe">
+
+<p><strong>Ajouter des membres :</strong></p>
+<div id="choixMembres">Chargement des membres...</div>
+
+<div class="modal-buttons">
+<button id="cancelGroup" onclick="fermerCreationGroupe()">Annuler</button>
+<button id="confirmGroup" onclick="creerGroupe()">Créer</button>
+</div>
+</div>
+</div>
 
 <script>
 const SUPABASE_URL = "https://apngyvwcmxemynrlozmf.supabase.co";
 const SUPABASE_KEY = "sb_publishable_vQvX-SZQcRbz2GnWOQHKig_Yu3TQIfA";
 
-const supabaseClient = window.supabase.createClient(
-    SUPABASE_URL,
-    SUPABASE_KEY
-);
+const supabaseClient = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
 let utilisateur = null;
 let contacts = [];
+let groupes = [];
+let ongletActuel = "prive";
 let contactActuel = null;
+let groupeActuel = null;
+let actualisation = null;
+let chargementMessages = false;
 
-function informer(texte, erreur = false) {
-    const element = document.getElementById("information");
-    element.textContent = texte;
-    element.style.color = erreur ? "#c62828" : "#16834a";
+function informer(texte,erreur=false){
+const element=document.getElementById("information");
+element.textContent=texte;
+element.style.color=erreur?"#c62828":"#16834a";
 }
 
-function nomDuMembre(profil) {
-    return profil.full_name || profil.username || "Membre CONNECTA";
+function nomDuMembre(profil){
+return profil.full_name || profil.username || "Membre CONNECTA";
 }
 
-function photoDuMembre(profil) {
-    return profil.avatar_url || "https://placehold.co/100x100?text=Photo";
+function photoDuMembre(profil){
+return profil.avatar_url || "https://placehold.co/100x100?text=Photo";
 }
 
-async function initialiser() {
-    try {
-        const { data, error } = await supabaseClient.auth.getSession();
-
-        if (error) throw error;
-
-        utilisateur = data.session?.user;
-
-        if (!utilisateur) {
-            informer("Connecte-toi pour utiliser les messages.", true);
-            document.getElementById("listeContacts").textContent =
-                "Connexion nécessaire.";
-            return;
-        }
-
-        await chargerContacts();
-
-    } catch (error) {
-        informer("Erreur : " + error.message, true);
-    }
+function heureMessage(date){
+return new Date(date).toLocaleString("fr-FR",{
+day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"
+});
 }
 
-async function chargerContacts() {
-    const { data, error } = await supabaseClient
-        .from("profiles")
-        .select("id, username, full_name, avatar_url")
-        .neq("id", utilisateur.id)
-        .order("full_name", { ascending: true });
+async function initialiser(){
+try{
+const {data,error}=await supabaseClient.auth.getSession();
+if(error)throw error;
 
-    if (error) throw error;
+utilisateur=data.session?.user;
 
-    contacts = data || [];
-
-    afficherContacts();
-
-    informer(
-        contacts.length
-            ? "Tes membres CONNECTA sont disponibles."
-            : "Aucun autre membre inscrit pour le moment."
-    );
+if(!utilisateur){
+informer("Connecte-toi pour utiliser les messages.",true);
+document.getElementById("listeContacts").textContent="Connexion nécessaire.";
+return;
 }
 
-function afficherContacts() {
-    const liste = document.getElementById("listeContacts");
-    liste.innerHTML = "";
+await chargerContacts();
+await chargerGroupes();
 
-    if (contacts.length === 0) {
-        liste.textContent = "Aucun autre membre pour le moment.";
-        return;
-    }
+actualisation=setInterval(async()=>{
+if(chargementMessages)return;
+if(contactActuel)await chargerMessages(false);
+if(groupeActuel)await chargerMessagesGroupe(false);
+},5000);
 
-    contacts.forEach(profil => {
-        const carte = document.createElement("div");
-        carte.className = "contact";
-
-        if (contactActuel?.id === profil.id) {
-            carte.classList.add("actif");
-        }
-
-        const image = document.createElement("img");
-        image.className = "photo";
-        image.src = photoDuMembre(profil);
-        image.alt = "Photo";
-
-        const informations = document.createElement("div");
-        informations.className = "info-contact";
-
-        const nom = document.createElement("strong");
-        nom.textContent = nomDuMembre(profil);
-
-        const pseudo = document.createElement("small");
-        pseudo.textContent = profil.username
-            ? "@" + profil.username
-            : "Membre CONNECTA";
-
-        informations.appendChild(nom);
-        informations.appendChild(pseudo);
-
-        carte.appendChild(image);
-        carte.appendChild(informations);
-
-        carte.addEventListener("click", () => choisirContact(profil));
-
-        liste.appendChild(carte);
-    });
+}catch(error){
+informer("Erreur : "+error.message,true);
+}
 }
 
-function filtrerContacts() {
-    const recherche = document
-        .getElementById("rechercheContact")
-        .value.toLowerCase();
+async function chargerContacts(){
+const {data,error}=await supabaseClient
+.from("profiles")
+.select("id,username,full_name,avatar_url")
+.neq("id",utilisateur.id)
+.order("full_name",{ascending:true});
 
-    document.querySelectorAll(".contact").forEach(carte => {
-        carte.style.display = carte.textContent
-            .toLowerCase()
-            .includes(recherche) ? "flex" : "none";
-    });
+if(error)throw error;
+contacts=data||[];
+if(ongletActuel==="prive")afficherContacts();
 }
 
-async function choisirContact(profil) {
-    contactActuel = profil;
+async function chargerGroupes(){
+const {data:adhesions,error}=await supabaseClient
+.from("group_members")
+.select("group_id")
+.eq("user_id",utilisateur.id);
 
-    document.getElementById("nomContact").textContent =
-        nomDuMembre(profil);
+if(error)throw error;
 
-    document.getElementById("photoContact").src =
-        photoDuMembre(profil);
+const ids=(adhesions||[]).map(x=>x.group_id);
 
-    document.getElementById("messageInput").disabled = false;
-    document.getElementById("boutonEnvoyer").disabled = false;
-
-    afficherContacts();
-
-    await chargerMessages();
+if(ids.length===0){
+groupes=[];
+if(ongletActuel==="groupes")afficherContacts();
+return;
 }
 
-async function chargerMessages() {
-    if (!contactActuel) return;
+const {data,error:erreurGroupes}=await supabaseClient
+.from("chat_groups")
+.select("id,name,created_by,created_at")
+.in("id",ids)
+.order("created_at",{ascending:false});
 
-    const zone = document.getElementById("zoneMessages");
-    zone.innerHTML = "<p>Chargement des messages...</p>";
+if(erreurGroupes)throw erreurGroupes;
+groupes=data||[];
 
-    try {
-        const { data, error } = await supabaseClient
-            .from("messages")
-            .select("id, sender_id, receiver_id, content, created_at")
-            .or(
-                "and(sender_id.eq." + utilisateur.id +
-                ",receiver_id.eq." + contactActuel.id +
-                "),and(sender_id.eq." + contactActuel.id +
-                ",receiver_id.eq." + utilisateur.id + ")"
-            )
-            .order("created_at", { ascending: true });
-
-        if (error) throw error;
-
-        zone.innerHTML = "";
-
-        if (!data || data.length === 0) {
-            zone.innerHTML =
-                "<p>Pas encore de messages. Dis bonjour ! 😊</p>";
-            return;
-        }
-
-        data.forEach(message => {
-            const bulle = document.createElement("div");
-
-            bulle.className = message.sender_id === utilisateur.id
-                ? "bubble mine"
-                : "bubble";
-
-            const texte = document.createElement("div");
-            texte.textContent = message.content;
-
-            const heure = document.createElement("small");
-            heure.className = "heure";
-            heure.textContent = new Date(
-                message.created_at
-            ).toLocaleString("fr-FR", {
-                day: "2-digit",
-                month: "2-digit",
-                hour: "2-digit",
-                minute: "2-digit"
-            });
-
-            bulle.appendChild(texte);
-            bulle.appendChild(heure);
-            zone.appendChild(bulle);
-        });
-
-        zone.scrollTop = zone.scrollHeight;
-
-    } catch (error) {
-        zone.textContent = "Impossible de charger les messages.";
-        informer("Erreur : " + error.message, true);
-    }
+if(ongletActuel==="groupes")afficherContacts();
 }
 
-async function envoyerMessage() {
-    const input = document.getElementById("messageInput");
-    const texte = input.value.trim();
+function changerOnglet(onglet){
+ongletActuel=onglet;
+document.getElementById("tabPrive").classList.toggle("active",onglet==="prive");
+document.getElementById("tabGroupes").classList.toggle("active",onglet==="groupes");
+document.getElementById("createGroupBtn").style.display=onglet==="groupes"?"block":"none";
 
-    if (!texte || !contactActuel) return;
+contactActuel=null;
+groupeActuel=null;
+document.getElementById("messageInput").disabled=true;
+document.getElementById("boutonEnvoyer").disabled=true;
+document.getElementById("nomContact").textContent="Choisis une conversation";
+document.getElementById("statutContact").textContent="CONNECTA";
+document.getElementById("photoContact").src="https://placehold.co/100x100?text=C";
+document.getElementById("zoneMessages").innerHTML='<div class="empty">Sélectionne une conversation.</div>';
 
-    const bouton = document.getElementById("boutonEnvoyer");
-    bouton.disabled = true;
-
-    try {
-        const { error } = await supabaseClient
-            .from("messages")
-            .insert({
-                sender_id: utilisateur.id,
-                receiver_id: contactActuel.id,
-                content: texte
-            });
-
-        if (error) throw error;
-
-        input.value = "";
-
-        await chargerMessages();
-
-        informer("Message envoyé ! ❤️");
-
-    } catch (error) {
-        informer("Erreur lors de l'envoi : " + error.message, true);
-    } finally {
-        bouton.disabled = false;
-        input.focus();
-    }
+afficherContacts();
 }
 
-document.getElementById("messageInput").addEventListener(
-    "keydown",
-    function(event) {
-        if (event.key === "Enter") {
-            envoyerMessage();
-        }
-    }
+function afficherContacts(){
+const liste=document.getElementById("listeContacts");
+liste.innerHTML="";
+
+const recherche=document.getElementById("rechercheContact").value.toLowerCase();
+
+if(ongletActuel==="prive"){
+const resultats=contacts.filter(p=>
+(nomDuMembre(p)+" "+(p.username||"")).toLowerCase().includes(recherche)
 );
+
+if(!resultats.length){
+liste.innerHTML='<div class="empty">Aucun autre membre trouvé.</div>';
+return;
+}
+
+resultats.forEach(profil=>{
+const carte=document.createElement("div");
+carte.className="contact";
+if(contactActuel?.id===profil.id)carte.classList.add("actif");
+
+const image=document.createElement("img");
+image.className="photo";
+image.src=photoDuMembre(profil);
+
+const info=document.createElement("div");
+info.className="info-contact";
+
+const nom=document.createElement("strong");
+nom.textContent=nomDuMembre(profil);
+
+const pseudo=document.createElement("small");
+pseudo.textContent=profil.username?"@"+profil.username:"Membre CONNECTA";
+
+info.append(nom,pseudo);
+carte.append(image,info);
+carte.onclick=()=>choisirContact(profil);
+liste.appendChild(carte);
+});
+}else{
+const resultats=groupes.filter(g=>g.name.toLowerCase().includes(recherche));
+
+if(!resultats.length){
+liste.innerHTML='<div class="empty">Tu ne fais partie d'aucun groupe. Crée ton premier groupe !</div>';
+return;
+}
+
+resultats.forEach(groupe=>{
+const carte=document.createElement("div");
+carte.className="contact";
+if(groupeActuel?.id===groupe.id)carte.classList.add("actif");
+
+const image=document.createElement("div");
+image.className="photo";
+image.style.display="grid";
+image.style.placeItems="center";
+image.style.fontSize="23px";
+image.textContent="👥";
+
+const info=document.createElement("div");
+info.className="info-contact";
+const nom=document.createElement("strong");
+nom.textContent=groupe.name;
+const sous=document.createElement("small");
+sous.textContent="Groupe CONNECTA";
+
+info.append(nom,sous);
+carte.append(image,info);
+carte.onclick=()=>choisirGroupe(groupe);
+liste.appendChild(carte);
+});
+}
+}
+
+function filtrerContacts(){
+afficherContacts();
+}
+
+async function choisirContact(profil){
+contactActuel=profil;
+groupeActuel=null;
+
+document.getElementById("nomContact").textContent=nomDuMembre(profil);
+document.getElementById("statutContact").textContent="Conversation privée";
+document.getElementById("photoContact").src=photoDuMembre(profil);
+document.getElementById("messageInput").disabled=false;
+document.getElementById("boutonEnvoyer").disabled=false;
+document.getElementById("messageInput").placeholder="Écrire un message...";
+afficherContacts();
+await chargerMessages();
+document.getElementById("messageInput").focus();
+}
+
+async function choisirGroupe(groupe){
+groupeActuel=groupe;
+contactActuel=null;
+
+document.getElementById("nomContact").textContent=groupe.name;
+document.getElementById("statutContact").textContent="Discussion de groupe";
+document.getElementById("photoContact").src="https://placehold.co/100x100?text=Groupe";
+document.getElementById("messageInput").disabled=false;
+document.getElementById("boutonEnvoyer").disabled=false;
+document.getElementById("messageInput").placeholder="Écrire au groupe...";
+afficherContacts();
+await chargerMessagesGroupe();
+document.getElementById("messageInput").focus();
+}
+
+async function chargerMessages(afficherChargement=true){
+if(!contactActuel||chargementMessages)return;
+chargementMessages=true;
+
+const zone=document.getElementById("zoneMessages");
+const ancienScroll=zone.scrollTop;
+const procheBas=zone.scrollHeight-zone.clientHeight-ancienScroll<100;
+
+if(afficherChargement)zone.innerHTML='<div class="empty">Chargement des messages...</div>';
+
+try{
+const {data,error}=await supabaseClient
+.from("messages")
+.select("id,sender_id,receiver_id,content,created_at")
+.or(
+"and(sender_id.eq."+utilisateur.id+",receiver_id.eq."+contactActuel.id+"),and(sender_id.eq."+contactActuel.id+",receiver_id.eq."+utilisateur.id+")"
+)
+.order("created_at",{ascending:true});
+
+if(error)throw error;
+
+zone.innerHTML="";
+if(!data||data.length===0){
+zone.innerHTML='<div class="empty">Pas encore de messages. Dis bonjour ! 😊</div>';
+return;
+}
+
+data.forEach(message=>{
+const bulle=document.createElement("div");
+bulle.className="bubble"+(message.sender_id===utilisateur.id?" mine":"");
+
+const texte=document.createElement("div");
+texte.textContent=message.content;
+
+const heure=document.createElement("small");
+heure.className="heure";
+heure.textContent=heureMessage(message.created_at);
+
+bulle.append(texte,heure);
+zone.appendChild(bulle);
+});
+
+if(procheBas||afficherChargement)zone.scrollTop=zone.scrollHeight;
+
+}catch(error){
+if(afficherChargement)zone.textContent="Impossible de charger les messages.";
+informer("Erreur : "+error.message,true);
+}finally{
+chargementMessages=false;
+}
+}
+
+async function chargerMessagesGroupe(afficherChargement=true){
+if(!groupeActuel||chargementMessages)return;
+chargementMessages=true;
+
+const zone=document.getElementById("zoneMessages");
+const ancienScroll=zone.scrollTop;
+const procheBas=zone.scrollHeight-zone.clientHeight-ancienScroll<100;
+
+if(afficherChargement)zone.innerHTML='<div class="empty">Chargement du groupe...</div>';
+
+try{
+const {data,error}=await supabaseClient
+.from("group_messages")
+.select("id,group_id,sender_id,content,created_at")
+.eq("group_id",groupeActuel.id)
+.order("created_at",{ascending:true});
+
+if(error)throw error;
+
+zone.innerHTML="";
+if(!data||data.length===0){
+zone.innerHTML='<div class="empty">Bienvenue dans le groupe ! Envoie le premier message 😊</div>';
+return;
+}
+
+const ids=[...new Set(data.map(m=>m.sender_id))];
+const {data:profils}=await supabaseClient
+.from("profiles")
+.select("id,full_name,username")
+.in("id",ids);
+
+const noms={};
+(profils||[]).forEach(p=>noms[p.id]=nomDuMembre(p));
+
+data.forEach(message=>{
+const bulle=document.createElement("div");
+const mien=message.sender_id===utilisateur.id;
+bulle.className="bubble"+(mien?" mine":"");
+
+if(!mien){
+const expediteur=document.createElement("div");
+expediteur.className="sender-name";
+expediteur.textContent=noms[message.sender_id]||"Membre";
+bulle.appendChild(expediteur);
+}
+
+const texte=document.createElement("div");
+texte.textContent=message.content;
+
+const heure=document.createElement("small");
+heure.className="heure";
+heure.textContent=heureMessage(message.created_at);
+
+bulle.append(texte,heure);
+zone.appendChild(bulle);
+});
+
+if(procheBas||afficherChargement)zone.scrollTop=zone.scrollHeight;
+
+}catch(error){
+if(afficherChargement)zone.textContent="Impossible de charger les messages du groupe.";
+informer("Erreur : "+error.message,true);
+}finally{
+chargementMessages=false;
+}
+}
+
+async function envoyerMessage(){
+const input=document.getElementById("messageInput");
+const texte=input.value.trim();
+
+if(!texte||(!contactActuel&&!groupeActuel))return;
+
+const bouton=document.getElementById("boutonEnvoyer");
+bouton.disabled=true;
+
+try{
+let error;
+
+if(contactActuel){
+const resultat=await supabaseClient.from("messages").insert({
+sender_id:utilisateur.id,
+receiver_id:contactActuel.id,
+content:texte
+});
+error=resultat.error;
+}else{
+const resultat=await supabaseClient.from("group_messages").insert({
+group_id:groupeActuel.id,
+sender_id:utilisateur.id,
+content:texte
+});
+error=resultat.error;
+}
+
+if(error)throw error;
+
+input.value="";
+if(contactActuel)await chargerMessages();
+if(groupeActuel)await chargerMessagesGroupe();
+informer("Message envoyé ❤️");
+
+}catch(error){
+informer("Erreur lors de l'envoi : "+error.message,true);
+}finally{
+bouton.disabled=false;
+input.focus();
+}
+}
+
+function ouvrirCreationGroupe(){
+document.getElementById("nomNouveauGroupe").value="";
+const zone=document.getElementById("choixMembres");
+zone.innerHTML="";
+
+if(!contacts.length){
+zone.textContent="Il faut au moins un autre membre inscrit pour créer un groupe.";
+}else{
+contacts.forEach(profil=>{
+const ligne=document.createElement("div");
+ligne.className="member-choice";
+
+const image=document.createElement("img");
+image.src=photoDuMembre(profil);
+
+const label=document.createElement("label");
+label.textContent=nomDuMembre(profil);
+
+const check=document.createElement("input");
+check.type="checkbox";
+check.value=profil.id;
+check.className="membreSelectionne";
+
+ligne.append(image,label,check);
+zone.appendChild(ligne);
+});
+}
+
+document.getElementById("modalGroupe").classList.add("open");
+}
+
+function fermerCreationGroupe(){
+document.getElementById("modalGroupe").classList.remove("open");
+}
+
+async function creerGroupe(){
+const nom=document.getElementById("nomNouveauGroupe").value.trim();
+const selectionnes=[...document.querySelectorAll(".membreSelectionne:checked")].map(x=>x.value);
+
+if(!nom){
+alert("Donne un nom à ton groupe.");
+return;
+}
+if(!selectionnes.length){
+alert("Choisis au moins un membre.");
+return;
+}
+
+const bouton=document.getElementById("confirmGroup");
+bouton.disabled=true;
+bouton.textContent="Création...";
+
+try{
+const {data:groupe,error}=await supabaseClient
+.from("chat_groups")
+.insert({
+name:nom,
+created_by:utilisateur.id
+})
+.select("id,name,created_by,created_at")
+.single();
+
+if(error)throw error;
+
+const membres=[
+{group_id:groupe.id,user_id:utilisateur.id},
+...selectionnes.map(id=>({group_id:groupe.id,user_id:id}))
+];
+
+const {error:erreurMembres}=await supabaseClient
+.from("group_members")
+.insert(membres);
+
+if(erreurMembres)throw erreurMembres;
+
+fermerCreationGroupe();
+await chargerGroupes();
+changerOnglet("groupes");
+await choisirGroupe(groupe);
+informer("Ton groupe a été créé avec succès ! 🎉");
+
+}catch(error){
+informer("Erreur de création : "+error.message,true);
+}finally{
+bouton.disabled=false;
+bouton.textContent="Créer";
+}
+}
+
+function appelIndisponible(){
+alert("Les appels audio et vidéo CONNECTA seront activés dans une prochaine étape. ❤️");
+}
+
+document.getElementById("messageInput").addEventListener("keydown",event=>{
+if(event.key==="Enter"&&!event.shiftKey){
+event.preventDefault();
+envoyerMessage();
+}
+});
 
 initialiser();
 </script>
-
 </body>
 </html>
