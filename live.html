@@ -11,96 +11,29 @@
 
 <style>
 *{box-sizing:border-box}
-body{
-  margin:0;
-  font-family:Arial,sans-serif;
-  background:#f3f7f4;
-  color:#222;
-}
-header{
-  background:#087c50;
-  color:white;
-  padding:20px;
-  font-size:25px;
-  font-weight:bold;
-}
-.container{
-  max-width:950px;
-  margin:25px auto;
-  padding:15px;
-}
+body{margin:0;font-family:Arial,sans-serif;background:#f3f7f4;color:#222}
+header{background:#087c50;color:white;padding:20px;font-size:25px;font-weight:bold}
+.container{max-width:950px;margin:25px auto;padding:15px}
 h2{text-align:center;color:#087c50}
-.panel{
-  background:white;
-  padding:20px;
-  border-radius:14px;
-  margin:18px 0;
-  box-shadow:0 2px 8px #0000000d;
-}
-button{
-  border:0;
-  border-radius:25px;
-  padding:13px 20px;
-  margin:6px;
-  cursor:pointer;
-  font-size:15px;
-  font-weight:bold;
-}
-.start,.join{
-  background:#087c50;
-  color:white;
-}
-.stop{
-  background:#333;
-  color:white;
-}
+.panel{background:white;padding:20px;border-radius:14px;margin:18px 0;box-shadow:0 2px 8px #0000000d}
+button{border:0;border-radius:25px;padding:13px 20px;margin:6px;cursor:pointer;font-size:15px;font-weight:bold}
+.start,.join{background:#087c50;color:white}
+.stop{background:#333;color:white}
 button:disabled{opacity:.5;cursor:not-allowed}
-#roomContainer{
-  width:100%;
-  min-height:450px;
-  background:#111;
-  border-radius:14px;
-  overflow:hidden;
-}
-#roomContainer iframe{
-  width:100%;
-  min-height:450px;
-  border:0;
-}
-.status{
-  text-align:center;
-  color:#087c50;
-  font-weight:bold;
-  margin:12px;
-}
-.live-item{
-  border:1px solid #dce8df;
-  border-radius:12px;
-  padding:14px;
-  margin:12px 0;
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  flex-wrap:wrap;
-  gap:10px;
-}
-.muted{
-  color:#666;
-  font-size:14px;
-}
-#message{
-  padding:12px;
-  border-radius:10px;
-  background:#e8f5ed;
-  color:#075c3e;
-  margin:12px 0;
-  display:none;
+#roomContainer{width:100%;min-height:450px;background:#111;border-radius:14px;overflow:hidden}
+.status{text-align:center;color:#087c50;font-weight:bold;margin:12px}
+.live-item{border:1px solid #dce8df;border-radius:12px;padding:14px;margin:12px 0;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+.muted{color:#666;font-size:14px}
+#message{padding:12px;border-radius:10px;background:#e8f5ed;color:#075c3e;margin:12px 0;display:none;overflow-wrap:anywhere}
+@media(max-width:600px){
+.container{padding:9px}
+.panel{padding:14px}
+#roomContainer{min-height:350px}
 }
 </style>
 </head>
 
 <body>
-
 <header>CONNECTA 🔴 LIVE</header>
 
 <div class="container">
@@ -110,35 +43,33 @@ button:disabled{opacity:.5;cursor:not-allowed}
 <div id="message"></div>
 
 <div class="panel" style="text-align:center">
-  <button class="start" id="startButton" onclick="demarrerLive()">
-    🔴 Démarrer mon LIVE
-  </button>
+<button class="start" id="startButton" onclick="demarrerLive()">
+🔴 Démarrer mon LIVE
+</button>
 
-  <button class="stop" id="stopButton" onclick="arreterLive()" disabled>
-    Terminer mon LIVE
-  </button>
+<button class="stop" id="stopButton" onclick="arreterLive()" disabled>
+Terminer mon LIVE
+</button>
 
-  <p class="status" id="statutLive">HORS LIVE</p>
-  <p class="muted" id="roleInfo">
-    Connecte-toi pour démarrer ou regarder un LIVE.
-  </p>
+<p class="status" id="statutLive">HORS LIVE</p>
+<p class="muted" id="roleInfo">
+Connecte-toi pour démarrer ou regarder un LIVE.
+</p>
 </div>
 
 <div class="panel">
-  <h3>📺 Salle de diffusion</h3>
-  <div id="roomContainer"></div>
-  <p class="muted">
-    Les spectateurs entrent avec leur accès sécurisé.
-    Leur micro et leur caméra sont désactivés par leur rôle.
-  </p>
+<h3>📺 Salle de diffusion</h3>
+<div id="roomContainer"></div>
+<p class="muted">
+Les spectateurs rejoignent le direct avec leur accès sécurisé.
+Leurs permissions dépendent de leur rôle dans la salle.
+</p>
 </div>
 
 <div class="panel">
-  <h3>🔴 LIVE en cours sur CONNECTA</h3>
-  <button class="join" onclick="chargerLives()">Actualiser les LIVE</button>
-  <div id="listeLives">
-    Chargement des LIVE...
-  </div>
+<h3>🔴 LIVE en cours sur CONNECTA</h3>
+<button class="join" onclick="chargerLives()">Actualiser les LIVE</button>
+<div id="listeLives">Chargement des LIVE...</div>
 </div>
 
 </div>
@@ -148,234 +79,295 @@ const SUPABASE_URL = "https://apngyvwcmxemynrlozmf.supabase.co";
 const SUPABASE_KEY = "sb_publishable_vQvX-SZQcRbz2GnWOQHKig_Yu3TQIfA";
 
 const client = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_KEY
+    SUPABASE_URL,
+    SUPABASE_KEY
 );
 
 let sambaFrame = null;
 let monLiveId = null;
 let monUtilisateur = null;
+let chargementAutomatiqueEffectue = false;
+
+const roomIdDemande = new URLSearchParams(
+    window.location.search
+).get("roomId");
 
 function afficherMessage(texte){
-  const zone = document.getElementById("message");
-  zone.textContent = texte;
-  zone.style.display = "block";
+    const zone = document.getElementById("message");
+    zone.textContent = texte;
+    zone.style.display = "block";
 }
 
 function fermerMessage(){
-  document.getElementById("message").style.display = "none";
+    document.getElementById("message").style.display = "none";
 }
 
 async function verifierConnexion(){
-  const {data,error} = await client.auth.getSession();
+    const {data,error} = await client.auth.getSession();
 
-  if(error || !data.session){
-    monUtilisateur = null;
-    afficherMessage("Connecte-toi à CONNECTA pour utiliser les LIVE.");
-    return false;
-  }
+    if(error){
+        afficherMessage("Erreur de connexion : " + error.message);
+        return false;
+    }
 
-  monUtilisateur = data.session.user;
-  fermerMessage();
-  return true;
+    if(!data.session){
+        monUtilisateur = null;
+        afficherMessage("Connecte-toi à CONNECTA pour utiliser les LIVE.");
+        return false;
+    }
+
+    monUtilisateur = data.session.user;
+    fermerMessage();
+    return true;
 }
 
+/* OUVRIR LA SALLE VIDEO */
 function ouvrirSalle(roomUrl,token,estPresentateur){
-  if(!window.DigitalSambaEmbedded){
-    afficherMessage("Le service vidéo n'a pas pu se charger. Actualise la page.");
-    return;
-  }
-
-  const zone = document.getElementById("roomContainer");
-  zone.innerHTML = "";
-
-  if(sambaFrame){
-    sambaFrame = null;
-  }
-
-  sambaFrame = DigitalSambaEmbedded.createControl({
-    url:roomUrl,
-    token:token,
-    root:zone,
-    roomSettings:{
-      appLanguage:"fr",
-      videoEnabled:estPresentateur,
-      audioEnabled:estPresentateur,
-      showToolbar:true
+    if(!window.DigitalSambaEmbedded){
+        afficherMessage("Le service vidéo ne s'est pas chargé. Actualise la page.");
+        return;
     }
-  });
 
-  sambaFrame.load({reportErrors:true});
+    if(!roomUrl || !token){
+        afficherMessage("Les informations de connexion à la salle sont incomplètes.");
+        return;
+    }
 
-  document.getElementById("statutLive").textContent =
-    estPresentateur ? "🔴 TON LIVE EST EN COURS" : "👁️ TU REGARDES UN LIVE";
+    const zone = document.getElementById("roomContainer");
+    zone.innerHTML = "";
+    sambaFrame = null;
 
-  document.getElementById("roleInfo").textContent =
-    estPresentateur
-      ? "Tu es le présentateur."
-      : "Tu es spectateur : micro et caméra désactivés.";
+    try{
+        sambaFrame = DigitalSambaEmbedded.createControl({
+            url: roomUrl,
+            token: token,
+            root: zone,
+            roomSettings:{
+                appLanguage:"fr",
+                videoEnabled:estPresentateur,
+                audioEnabled:estPresentateur,
+                showToolbar:true
+            }
+        });
 
-  document.getElementById("stopButton").disabled = !estPresentateur;
+        sambaFrame.load({
+            reportErrors:true,
+            frameAttributes:{
+                allow:"camera; microphone; display-capture; autoplay;",
+                allowfullscreen:"true",
+                style:"width:100%;height:450px;border:0;"
+            }
+        });
+
+        document.getElementById("statutLive").textContent =
+            estPresentateur
+            ? "🔴 TON LIVE EST EN COURS"
+            : "👁️ TU REGARDES UN LIVE";
+
+        document.getElementById("roleInfo").textContent =
+            estPresentateur
+            ? "Tu es le présentateur."
+            : "Tu es spectateur. Tes permissions sont définies par ton rôle.";
+
+        document.getElementById("stopButton").disabled = !estPresentateur;
+
+    }catch(error){
+        console.error(error);
+        afficherMessage("Impossible d'ouvrir la salle : " + error.message);
+    }
 }
 
+/* DEMARRER UN LIVE */
 async function demarrerLive(){
-  fermerMessage();
+    fermerMessage();
 
-  if(!await verifierConnexion()) return;
+    if(!await verifierConnexion())return;
 
-  const bouton = document.getElementById("startButton");
-  bouton.disabled = true;
-  bouton.textContent = "Création du LIVE...";
+    const bouton = document.getElementById("startButton");
+    bouton.disabled = true;
+    bouton.textContent = "Création du LIVE...";
 
-  try{
-    const {data,error} = await client.functions.invoke(
-      "create-live-room",
-      {body:{}}
-    );
+    try{
+        const {data,error} = await client.functions.invoke(
+            "create-live-room",
+            {body:{}}
+        );
 
-    if(error) throw error;
-    if(!data || !data.success) {
-      throw new Error(data?.error || "Impossible de créer le LIVE.");
+        if(error)throw error;
+
+        if(!data || !data.success){
+            throw new Error(data?.error || "Impossible de créer le LIVE.");
+        }
+
+        monLiveId = data.roomId;
+
+        ouvrirSalle(data.roomUrl,data.token,true);
+
+        await chargerLives();
+
+    }catch(error){
+        console.error(error);
+        afficherMessage("Erreur au démarrage : " + error.message);
+    }finally{
+        bouton.disabled = false;
+        bouton.textContent = "🔴 Démarrer mon LIVE";
     }
-
-    monLiveId = data.roomId;
-
-    ouvrirSalle(data.roomUrl,data.token,true);
-
-    await chargerLives();
-
-  }catch(erreur){
-    console.error(erreur);
-    afficherMessage(
-      "Erreur au démarrage : " +
-      (erreur.message || "Vérifie ta connexion et réessaie.")
-    );
-  }finally{
-    bouton.disabled = false;
-    bouton.textContent = "🔴 Démarrer mon LIVE";
-  }
 }
 
+/* REJOINDRE UN LIVE */
 async function rejoindreLive(roomId){
-  fermerMessage();
+    fermerMessage();
 
-  if(!await verifierConnexion()) return;
+    if(!await verifierConnexion())return;
 
-  try{
-    const {data,error} = await client.functions.invoke(
-      "join-live-room",
-      {body:{roomId:roomId}}
-    );
-
-    if(error) throw error;
-    if(!data || !data.success) {
-      throw new Error(data?.error || "Impossible de rejoindre ce LIVE.");
+    if(!roomId){
+        afficherMessage("Identifiant du LIVE manquant.");
+        return;
     }
 
-    monLiveId = null;
-    ouvrirSalle(data.roomUrl,data.token,false);
+    try{
+        document.getElementById("statutLive").textContent =
+            "Connexion au LIVE...";
 
-  }catch(erreur){
-    console.error(erreur);
-    afficherMessage(
-      "Impossible de rejoindre le LIVE : " +
-      (erreur.message || "Réessaie.")
-    );
-  }
+        const {data,error} = await client.functions.invoke(
+            "join-live-room",
+            {body:{roomId:roomId}}
+        );
+
+        if(error)throw error;
+
+        if(!data || !data.success){
+            throw new Error(data?.error || "Impossible de rejoindre ce LIVE.");
+        }
+
+        monLiveId = null;
+
+        ouvrirSalle(data.roomUrl,data.token,false);
+
+    }catch(error){
+        console.error(error);
+        document.getElementById("statutLive").textContent = "HORS LIVE";
+        afficherMessage("Impossible de rejoindre le LIVE : " + error.message);
+    }
 }
 
+/* TERMINER SON LIVE */
 async function arreterLive(){
-  if(!monLiveId || !monUtilisateur) return;
+    if(!monLiveId || !monUtilisateur)return;
 
-  const confirmation = confirm("Veux-tu vraiment terminer ton LIVE ?");
-  if(!confirmation) return;
+    const confirmation = confirm(
+        "Veux-tu vraiment terminer ton LIVE ?"
+    );
 
-  try{
-    const {error} = await client
-      .from("connecta_lives")
-      .update({status:"ended"})
-      .eq("room_id",monLiveId)
-      .eq("host_id",monUtilisateur.id);
+    if(!confirmation)return;
 
-    if(error) throw error;
+    const bouton = document.getElementById("stopButton");
+    bouton.disabled = true;
 
-    monLiveId = null;
-    sambaFrame = null;
+    try{
+        const {error} = await client
+            .from("connecta_lives")
+            .update({status:"ended"})
+            .eq("room_id",monLiveId)
+            .eq("host_id",monUtilisateur.id);
 
-    document.getElementById("roomContainer").innerHTML = "";
-    document.getElementById("statutLive").textContent = "HORS LIVE";
-    document.getElementById("roleInfo").textContent = "Ton LIVE est terminé.";
-    document.getElementById("stopButton").disabled = true;
+        if(error)throw error;
+
+        monLiveId = null;
+        sambaFrame = null;
+
+        document.getElementById("roomContainer").innerHTML = "";
+        document.getElementById("statutLive").textContent = "HORS LIVE";
+        document.getElementById("roleInfo").textContent = "Ton LIVE a été retiré de la liste CONNECTA.";
+        document.getElementById("stopButton").disabled = true;
+
+        await chargerLives();
+
+    }catch(error){
+        console.error(error);
+        afficherMessage("Impossible de terminer le LIVE : " + error.message);
+        bouton.disabled = false;
+    }
+}
+
+/* CHARGER LA LISTE DES LIVE */
+async function chargerLives(){
+    const liste = document.getElementById("listeLives");
+
+    if(!await verifierConnexion()){
+        liste.textContent = "Connecte-toi pour voir les LIVE.";
+        return;
+    }
+
+    const {data,error} = await client
+        .from("connecta_lives")
+        .select("room_id,host_id,title,created_at")
+        .eq("status","live")
+        .order("created_at",{ascending:false});
+
+    if(error){
+        console.error(error);
+        liste.textContent = "Impossible de charger les LIVE : " + error.message;
+        return;
+    }
+
+    liste.innerHTML = "";
+
+    if(!data || data.length === 0){
+        liste.textContent = "Aucun LIVE en cours pour le moment.";
+        return;
+    }
+
+    data.forEach(live=>{
+        const bloc = document.createElement("div");
+        bloc.className = "live-item";
+
+        const titre = document.createElement("strong");
+        titre.textContent = "🔴 " + (live.title || "LIVE CONNECTA");
+
+        const bouton = document.createElement("button");
+
+        if(live.host_id === monUtilisateur.id){
+            bouton.textContent = "Ton LIVE";
+            bouton.disabled = true;
+        }else{
+            bouton.textContent = "👁️ Regarder";
+            bouton.className = "join";
+            bouton.onclick = ()=>rejoindreLive(live.room_id);
+        }
+
+        bloc.append(titre,bouton);
+        liste.appendChild(bloc);
+    });
+}
+
+/* INITIALISATION */
+async function initialiserPage(){
+    if(!await verifierConnexion()){
+        document.getElementById("listeLives").textContent =
+            "Connecte-toi pour voir les LIVE.";
+        return;
+    }
 
     await chargerLives();
 
-  }catch(erreur){
-    console.error(erreur);
-    afficherMessage("Impossible de terminer le LIVE. Réessaie.");
-  }
-}
-
-async function chargerLives(){
-  const liste = document.getElementById("listeLives");
-
-  if(!await verifierConnexion()){
-    liste.textContent = "Connecte-toi pour voir les LIVE.";
-    return;
-  }
-
-  const {data,error} = await client
-    .from("connecta_lives")
-    .select("room_id,host_id,title,created_at")
-    .eq("status","live")
-    .order("created_at",{ascending:false});
-
-  if(error){
-    console.error(error);
-    liste.textContent = "Impossible de charger les LIVE.";
-    return;
-  }
-
-  liste.innerHTML = "";
-
-  if(!data || data.length === 0){
-    liste.textContent = "Aucun LIVE en cours pour le moment.";
-    return;
-  }
-
-  data.forEach(live => {
-    const bloc = document.createElement("div");
-    bloc.className = "live-item";
-
-    const titre = document.createElement("strong");
-    titre.textContent = "🔴 " + (live.title || "LIVE CONNECTA");
-
-    const bouton = document.createElement("button");
-
-    if(live.host_id === monUtilisateur.id){
-      bouton.textContent = "Ton LIVE";
-      bouton.disabled = true;
-    }else{
-      bouton.textContent = "👁️ Regarder";
-      bouton.className = "join";
-      bouton.onclick = () => rejoindreLive(live.room_id);
+    /* OUVERTURE AUTOMATIQUE DU LIVE DEMANDE */
+    if(roomIdDemande && !chargementAutomatiqueEffectue){
+        chargementAutomatiqueEffectue = true;
+        await rejoindreLive(roomIdDemande);
     }
-
-    bloc.appendChild(titre);
-    bloc.appendChild(bouton);
-    liste.appendChild(bloc);
-  });
 }
 
-client.auth.onAuthStateChange(() => {
-  chargerLives();
-});
+/* CHARGEMENT INITIAL */
+initialiserPage();
 
-verifierConnexion().then(() => chargerLives());
-
-setInterval(() => {
-  if(monUtilisateur) chargerLives();
+/* ACTUALISATION DE LA LISTE */
+setInterval(()=>{
+    if(monUtilisateur){
+        chargerLives();
+    }
 },15000);
-</script>
 
+</script>
 </body>
 </html>
