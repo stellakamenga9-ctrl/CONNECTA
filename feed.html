@@ -359,7 +359,8 @@ async function partagerPublication(post){
     }
 }
 
-async function basculerJ'aime(postId,dejaAime){
+/* FONCTION J'AIME CORRIGÉE */
+async function basculerJaime(postId,dejaAime){
     const {data,error:sessionError}=await supabaseClient.auth.getSession();
     if(sessionError)throw sessionError;
     const membre=data.session?.user;
@@ -395,7 +396,7 @@ function creerActionsPublication(post,conteneur,etatLike){
     boutonLike.addEventListener("click",async()=>{
         menu.classList.remove("ouvert");
         try{
-            await basculerJ'aime(post.id,etatLike.dejaAime);
+            await basculerJaime(post.id,etatLike.dejaAime);
         }catch(error){
             alert("Erreur : "+error.message);
         }
@@ -802,7 +803,7 @@ function afficherPublication(post,likes,commentaires){
     boutonLike.addEventListener("click",async()=>{
         boutonLike.disabled=true;
         try{
-            await basculerJ'aime(post.id,etatLike.dejaAime);
+            await basculerJaime(post.id,etatLike.dejaAime);
         }catch(error){
             alert("Erreur : "+error.message);
             boutonLike.disabled=false;
@@ -864,7 +865,6 @@ async function chargerPublications(){
 
         let postsAffiches=[...(posts||[])];
 
-        /* FIL SUIVIS : les personnes suivies et ses propres publications */
         if(filtreActif==="suivis"){
             const {data:suivis,error:suivisError}=await supabaseClient
                 .from("follows")
@@ -880,7 +880,6 @@ async function chargerPublications(){
             postsAffiches=postsAffiches.filter(p=>idsSuivis.has(p.user_id));
         }
 
-        /* FIL POUR TOI : classement selon les réactions et la fraîcheur */
         if(filtreActif==="pourtoi"){
             const maintenant=Date.now();
             postsAffiches.sort((a,b)=>{
