@@ -89,6 +89,45 @@ button:disabled{opacity:.6;cursor:wait}
 .menu-inferieur .icone{font-size:22px}
 .menu-inferieur .actif{color:var(--vert)}
 .menu-inferieur .ajouter{background:var(--vert);color:white;width:43px;height:43px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:27px}
+
+/* CONNECTA LIVE */
+.live-connecta{
+    border:2px solid #cce8d7;
+    background:white;
+}
+.live-connecta-entete{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:10px;
+}
+.live-connecta-entete h2{margin:0}
+.live-connecta-liste{
+    display:grid;
+    gap:12px;
+    margin-top:15px;
+}
+.live-connecta-carte{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:12px;
+    padding:13px;
+    border-radius:12px;
+    background:var(--clair);
+}
+.live-connecta-carte strong{color:var(--fonce)}
+.live-connecta-carte p{overflow-wrap:anywhere}
+.live-connecta-carte button{white-space:nowrap}
+.point-live{color:#e32655;font-weight:bold}
+@media(max-width:450px){
+    .live-connecta-carte{
+        align-items:flex-start;
+        flex-direction:column;
+    }
+}
+
 @media(max-width:600px){
 header{padding:12px}.logo{font-size:24px}.recherche{width:125px;padding:9px}
 nav{justify-content:flex-start;gap:22px;top:60px}
@@ -123,6 +162,24 @@ main{margin:14px auto;padding:0 8px}
     <section class="card">
         <h2>Bienvenue dans CONNECTA 💚</h2>
         <p>Le réseau social qui rapproche les personnes. Partage tes idées, tes photos, tes vidéos et tes moments avec ta communauté.</p>
+    </section>
+
+    <!-- ESPACE CONNECTA LIVE -->
+    <section class="card live-connecta">
+        <div class="live-connecta-entete">
+            <h2>🔴 CONNECTA LIVE</h2>
+            <span class="point-live">● EN DIRECT</span>
+        </div>
+
+        <p>Retrouve les membres en direct et participe aux échanges vidéo.</p>
+
+        <button type="button" id="demarrerMonLive">
+            🔴 Démarrer mon LIVE
+        </button>
+
+        <div id="listeLivesFeed" class="live-connecta-liste">
+            Chargement des LIVE...
+        </div>
     </section>
 
     <section class="card" id="creer">
@@ -932,6 +989,7 @@ async function chargerPublications(){
     }
 }
 
+/* RECHERCHE DANS LES PUBLICATIONS */
 function appliquerRecherche(){
     document.querySelectorAll(".publication").forEach(publication=>{
         publication.style.display=publication.textContent.toLowerCase()
@@ -939,6 +997,7 @@ function appliquerRecherche(){
     });
 }
 
+/* CREATION D'UNE PUBLICATION */
 formulaire.addEventListener("submit",async event=>{
     event.preventDefault();
     message.textContent="";
@@ -1037,17 +1096,20 @@ formulaire.addEventListener("submit",async event=>{
     }
 });
 
+/* RECHERCHE */
 document.getElementById("recherche").addEventListener("input",event=>{
     rechercheActuelle=event.target.value.toLowerCase().trim();
     appliquerRecherche();
 });
 
+/* BOUTON PUBLIER DU MENU */
 document.getElementById("boutonBasPublier").addEventListener("click",()=>{
     setTimeout(()=>{
         document.getElementById("contenu").focus();
     },200);
 });
 
+/* FERMER LES MENUS */
 document.addEventListener("click",event=>{
     if(!event.target.closest(".options-publication")){
         document.querySelectorAll(".menu-publication.ouvert").forEach(menu=>{
@@ -1056,7 +1118,111 @@ document.addEventListener("click",event=>{
     }
 });
 
+/* CHARGER LES LIVE DANS LE FIL */
+async function chargerLivesFeed(){
+    const liste=document.getElementById("listeLivesFeed");
+
+    try{
+        const {data:sessionData,error:sessionError}=
+            await supabaseClient.auth.getSession();
+
+        if(sessionError)throw sessionError;
+
+        const membre=sessionData.session?.user;
+
+        if(!membre){
+            liste.textContent="Connecte-toi pour découvrir les LIVE.";
+            return;
+        }
+
+        const {data:lives,error}=await supabaseClient
+            .from("connecta_lives")
+            .select("room_id,host_id,title,created_at")
+            .eq("status","live")
+            .order("created_at",{ascending:false});
+
+        if(error)throw error;
+
+        liste.innerHTML="";
+
+        if(!lives||lives.length===0){
+            liste.textContent="Aucun LIVE en cours. Tu peux être le premier à démarrer !";
+            return;
+        }
+
+        const ids=[...new Set(lives.map(l=>l.host_id))];
+
+        const {data:profilsLive,error:profilsError}=await supabaseClient
+            .from("profiles")
+            .select("id,full_name")
+            .in("id",ids);
+
+        if(profilsError)throw profilsError;
+
+        const noms={};
+        (profilsLive||[]).forEach(p=>{
+            noms[p.id]=p.full_name||"Membre CONNECTA";
+        });
+
+        lives.forEach(live=>{
+            const carte=document.createElement("div");
+            carte.className="live-connecta-carte";
+
+            const infos=document.createElement("div");
+
+            const nom=document.createElement("strong");
+            nom.textContent=noms[live.host_id]||"Membre CONNECTA";
+
+            const titre=document.createElement("p");
+            titre.textContent=live.title||"LIVE CONNECTA";
+            titre.style.margin="6px 0 0";
+
+            infos.append(nom,titre);
+
+            const bouton=document.createElement("button");
+            bouton.type="button";
+            bouton.textContent=live.host_id===membre.id
+                ?"Ouvrir mon LIVE"
+                :"Regarder le LIVE";
+
+            bouton.addEventListener("click",()=>{
+                window.location.href="live.html?roomId="+
+                    encodeURIComponent(live.room_id);
+            });
+
+            carte.append(infos,bouton);
+            liste.appendChild(carte);
+        });
+
+    }catch(error){
+        liste.textContent="Impossible de charger les LIVE : "+error.message;
+    }
+}
+
+/* DEMARRER UN LIVE */
+document.getElementById("demarrerMonLive")
+.addEventListener("click",async()=>{
+    const {data,error}=await supabaseClient.auth.getSession();
+
+    if(error){
+        alert("Impossible de vérifier ta connexion : "+error.message);
+        return;
+    }
+
+    if(!data.session?.user){
+        alert("Connecte-toi pour démarrer ton LIVE.");
+        return;
+    }
+
+    window.location.href="live.html";
+});
+
+/* CHARGEMENT INITIAL */
 chargerPublications();
+chargerLivesFeed();
+
+/* ACTUALISATION DES LIVE */
+setInterval(chargerLivesFeed,20000);
 </script>
 </body>
 </html>
