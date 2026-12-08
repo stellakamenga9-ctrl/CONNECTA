@@ -25,6 +25,16 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .live-item{border:1px solid #dce8df;border-radius:12px;padding:14px;margin:12px 0;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
 .muted{color:#666;font-size:14px}
 #message{padding:12px;border-radius:10px;background:#e8f5ed;color:#075c3e;margin:12px 0;display:none;overflow-wrap:anywhere}
+.viewer-count{
+    display:inline-block;
+    background:#e8f5ed;
+    color:#087c50;
+    padding:12px 20px;
+    border-radius:25px;
+    font-weight:bold;
+    margin:10px auto;
+}
+.viewer-zone{text-align:center}
 @media(max-width:600px){
 .container{padding:9px}
 .panel{padding:14px}
@@ -52,6 +62,13 @@ Terminer mon LIVE
 </button>
 
 <p class="status" id="statutLive">HORS LIVE</p>
+
+<div class="viewer-zone">
+<div class="viewer-count" id="viewerCount">
+👁️ 0 spectateur
+</div>
+</div>
+
 <p class="muted" id="roleInfo">
 Connecte-toi pour démarrer ou regarder un LIVE.
 </p>
@@ -86,6 +103,8 @@ const client = window.supabase.createClient(
 let sambaFrame = null;
 let monLiveId = null;
 let monUtilisateur = null;
+let roomIdEnCours = null;
+let compteurSpectateursTimer = null;
 let chargementAutomatiqueEffectue = false;
 
 const roomIdDemande = new URLSearchParams(
@@ -100,6 +119,14 @@ function afficherMessage(texte){
 
 function fermerMessage(){
     document.getElementById("message").style.display = "none";
+}
+
+function afficherNombreSpectateurs(nombre){
+    const zone = document.getElementById("viewerCount");
+    zone.textContent = nombre + (nombre > 1
+        ? " spectateurs"
+        : " spectateur");
+    zone.textContent = "👁️ " + zone.textContent;
 }
 
 async function verifierConnexion(){
@@ -121,14 +148,48 @@ async function verifierConnexion(){
     return true;
 }
 
+/* COMPTER LES SPECTATEURS */
+async function actualiserSpectateurs(){
+    if(!roomIdEnCours)return;
+
+    try{
+        const {data,error} = await client.functions.invoke(
+            "get-live-viewers",
+            {body:{roomId:roomIdEnCours}}
+        );
+
+        if(error)throw error;
+
+        if(data && data.success){
+            afficherNombreSpectateurs(data.viewers);
+        }
+
+    }catch(error){
+        console.error("Erreur compteur spectateurs :",error);
+    }
+}
+
+/* ACTUALISATION AUTOMATIQUE DU COMPTEUR */
+function demarrerCompteurSpectateurs(){
+    if(compteurSpectateursTimer){
+        clearInterval(compteurSpectateursTimer);
+    }
+
+    actualiserSpectateurs();
+
+    compteurSpectateursTimer = setInterval(()=>{
+        actualiserSpectateurs();
+    },5000);
+}
+
 /* OUVRIR LA SALLE VIDEO */
-function ouvrirSalle(roomUrl,token,estPresentateur){
+function ouvrirSalle(roomUrl,token,estPresentateur,roomId){
     if(!window.DigitalSambaEmbedded){
         afficherMessage("Le service vidéo ne s'est pas chargé. Actualise la page.");
         return;
     }
 
-    if(!roomUrl || !token){
+    if(!roomUrl || !token || !roomId){
         afficherMessage("Les informations de connexion à la salle sont incomplètes.");
         return;
     }
@@ -136,6 +197,8 @@ function ouvrirSalle(roomUrl,token,estPresentateur){
     const zone = document.getElementById("roomContainer");
     zone.innerHTML = "";
     sambaFrame = null;
+
+    roomIdEnCours = roomId;
 
     try{
         sambaFrame = DigitalSambaEmbedded.createControl({
@@ -171,6 +234,8 @@ function ouvrirSalle(roomUrl,token,estPresentateur){
 
         document.getElementById("stopButton").disabled = !estPresentateur;
 
+        demarrerCompteurSpectateurs();
+
     }catch(error){
         console.error(error);
         afficherMessage("Impossible d'ouvrir la salle : " + error.message);
@@ -201,7 +266,7 @@ async function demarrerLive(){
 
         monLiveId = data.roomId;
 
-        ouvrirSalle(data.roomUrl,data.token,true);
+        ouvrirSalle(data.roomUrl,data.token,true,data.roomId);
 
         await chargerLives();
 
@@ -242,7 +307,7 @@ async function rejoindreLive(roomId){
 
         monLiveId = null;
 
-        ouvrirSalle(data.roomUrl,data.token,false);
+        ouvrirSalle(data.roomUrl,data.token,false,data.roomId);
 
     }catch(error){
         console.error(error);
@@ -274,12 +339,20 @@ async function arreterLive(){
         if(error)throw error;
 
         monLiveId = null;
+        roomIdEnCours = null;
         sambaFrame = null;
+
+        if(compteurSpectateursTimer){
+            clearInterval(compteurSpectateursTimer);
+            compteurSpectateursTimer = null;
+        }
 
         document.getElementById("roomContainer").innerHTML = "";
         document.getElementById("statutLive").textContent = "HORS LIVE";
         document.getElementById("roleInfo").textContent = "Ton LIVE a été retiré de la liste CONNECTA.";
         document.getElementById("stopButton").disabled = true;
+
+        afficherNombreSpectateurs(0);
 
         await chargerLives();
 
@@ -351,7 +424,6 @@ async function initialiserPage(){
 
     await chargerLives();
 
-    /* OUVERTURE AUTOMATIQUE DU LIVE DEMANDE */
     if(roomIdDemande && !chargementAutomatiqueEffectue){
         chargementAutomatiqueEffectue = true;
         await rejoindreLive(roomIdDemande);
