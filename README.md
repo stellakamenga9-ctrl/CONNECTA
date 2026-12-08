@@ -1,1 +1,1 @@
-# CONNECTA
+# CONNECTA - Bienvenue sur notre réseau social !
