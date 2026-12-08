@@ -37,14 +37,17 @@ nav a {
     font-weight: bold;
 }
 
-.profil {
-    max-width: 550px;
+.profil, .decouverte {
+    max-width: 650px;
     margin: 25px auto;
     padding: 25px;
     background: white;
     border-radius: 15px;
-    text-align: center;
     box-shadow: 0 3px 15px #00000010;
+}
+
+.profil {
+    text-align: center;
 }
 
 .avatar {
@@ -74,7 +77,7 @@ button {
     color: white;
     border: none;
     border-radius: 8px;
-    padding: 13px 20px;
+    padding: 12px 18px;
     margin: 8px 0;
     cursor: pointer;
     font-weight: bold;
@@ -88,6 +91,78 @@ button:disabled {
 #message {
     font-weight: bold;
     margin-top: 15px;
+}
+
+#messageMembres {
+    color: #555;
+    text-align: center;
+    margin: 15px 0;
+}
+
+.membre {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 15px 0;
+    border-bottom: 1px solid #eee;
+}
+
+.photoMembre {
+    width: 65px;
+    height: 65px;
+    border-radius: 50%;
+    object-fit: cover;
+    background: #ddd;
+    flex-shrink: 0;
+}
+
+.infosMembre {
+    flex: 1;
+    min-width: 0;
+}
+
+.infosMembre h3 {
+    margin: 0 0 5px;
+    font-size: 16px;
+}
+
+.infosMembre p {
+    margin: 4px 0;
+    color: #666;
+    overflow-wrap: anywhere;
+}
+
+.boutonSuivre {
+    min-width: 105px;
+    margin: 0;
+}
+
+.boutonSuivi {
+    background: #e8f3ec;
+    color: #16834a;
+    border: 1px solid #16834a;
+}
+
+@media (max-width: 500px) {
+    .profil, .decouverte {
+        margin: 15px 10px;
+        padding: 18px;
+    }
+
+    .membre {
+        gap: 10px;
+    }
+
+    .photoMembre {
+        width: 52px;
+        height: 52px;
+    }
+
+    .boutonSuivre {
+        min-width: auto;
+        padding: 10px;
+        font-size: 12px;
+    }
 }
 </style>
 </head>
@@ -122,7 +197,6 @@ button:disabled {
     <h3>Modifier mon profil</h3>
 
     <input id="nom" placeholder="Nom et prénom">
-
     <input id="pseudo" placeholder="Nom d'utilisateur">
 
     <textarea id="bio" placeholder="Présente-toi aux autres membres"></textarea>
@@ -137,6 +211,17 @@ button:disabled {
     <p id="message"></p>
 
 </div>
+
+<section class="decouverte">
+
+    <h2>Découvrir les membres</h2>
+    <p>Rencontre les autres membres de CONNECTA et suis ceux qui t'intéressent.</p>
+
+    <p id="messageMembres">Chargement des membres...</p>
+
+    <div id="listeMembres"></div>
+
+</section>
 
 <script>
 const SUPABASE_URL = "https://apngyvwcmxemynrlozmf.supabase.co";
@@ -156,6 +241,20 @@ function afficherMessage(texte, erreur = false) {
     message.style.color = erreur ? "#c62828" : "#16834a";
 }
 
+function creerElement(tag, classe, texte) {
+    const element = document.createElement(tag);
+
+    if (classe) {
+        element.className = classe;
+    }
+
+    if (texte !== undefined) {
+        element.textContent = texte;
+    }
+
+    return element;
+}
+
 async function chargerProfil() {
     try {
         afficherMessage("Chargement de ton profil...");
@@ -169,6 +268,8 @@ async function chargerProfil() {
 
         if (!utilisateur) {
             afficherMessage("Connecte-toi pour accéder à ton profil.", true);
+            document.getElementById("messageMembres").textContent =
+                "Connecte-toi pour découvrir les membres.";
             return;
         }
 
@@ -205,6 +306,8 @@ async function chargerProfil() {
         }
 
         afficherMessage("Ton profil est chargé !");
+
+        await chargerMembres();
 
     } catch (error) {
         afficherMessage("Erreur : " + error.message, true);
@@ -299,6 +402,136 @@ async function modifierProfil() {
     } finally {
         bouton.disabled = false;
         bouton.textContent = "Enregistrer mon profil";
+    }
+}
+
+async function chargerMembres() {
+    const liste = document.getElementById("listeMembres");
+    const message = document.getElementById("messageMembres");
+
+    liste.replaceChildren();
+    message.textContent = "Recherche des membres...";
+
+    try {
+        const { data: membres, error: membresError } =
+            await supabaseClient
+                .from("profiles")
+                .select("id, username, full_name, bio, avatar_url")
+                .neq("id", utilisateur.id)
+                .order("full_name", { ascending: true });
+
+        if (membresError) throw membresError;
+
+        const { data: suivis, error: suivisError } =
+            await supabaseClient
+                .from("follows")
+                .select("following_id")
+                .eq("follower_id", utilisateur.id);
+
+        if (suivisError) throw suivisError;
+
+        const idsSuivis = new Set(
+            (suivis || []).map(suivi => suivi.following_id)
+        );
+
+        if (!membres || membres.length === 0) {
+            message.textContent =
+                "Il n'y a pas encore d'autres membres à découvrir. Reviens bientôt !";
+            return;
+        }
+
+        message.textContent = membres.length + " membre(s) trouvé(s).";
+
+        membres.forEach(membre => {
+            const carte = creerElement("div", "membre");
+
+            const photo = document.createElement("img");
+            photo.className = "photoMembre";
+            photo.src = membre.avatar_url ||
+                "https://placehold.co/100x100?text=Photo";
+            photo.alt = "Photo de " + (membre.full_name || "membre");
+
+            const infos = creerElement("div", "infosMembre");
+
+            const nom = creerElement(
+                "h3",
+                "",
+                membre.full_name || "Membre CONNECTA"
+            );
+
+            const pseudo = creerElement(
+                "p",
+                "",
+                membre.username ? "@" + membre.username : ""
+            );
+
+            const bio = creerElement(
+                "p",
+                "",
+                membre.bio || "Ce membre n'a pas encore ajouté de présentation."
+            );
+
+            infos.append(nom, pseudo, bio);
+
+            const bouton = creerElement(
+                "button",
+                "boutonSuivre",
+                idsSuivis.has(membre.id) ? "Ne plus suivre" : "Suivre"
+            );
+
+            if (idsSuivis.has(membre.id)) {
+                bouton.classList.add("boutonSuivi");
+            }
+
+            bouton.addEventListener("click", () => {
+                changerSuivi(membre.id, bouton);
+            });
+
+            carte.append(photo, infos, bouton);
+            liste.appendChild(carte);
+        });
+
+    } catch (error) {
+        message.textContent = "Erreur : " + error.message;
+    }
+}
+
+async function changerSuivi(idMembre, bouton) {
+    if (!utilisateur) return;
+
+    bouton.disabled = true;
+
+    try {
+        if (bouton.textContent === "Suivre") {
+            const { error } = await supabaseClient
+                .from("follows")
+                .insert({
+                    follower_id: utilisateur.id,
+                    following_id: idMembre
+                });
+
+            if (error) throw error;
+
+            bouton.textContent = "Ne plus suivre";
+            bouton.classList.add("boutonSuivi");
+
+        } else {
+            const { error } = await supabaseClient
+                .from("follows")
+                .delete()
+                .eq("follower_id", utilisateur.id)
+                .eq("following_id", idMembre);
+
+            if (error) throw error;
+
+            bouton.textContent = "Suivre";
+            bouton.classList.remove("boutonSuivi");
+        }
+
+    } catch (error) {
+        alert("Impossible de modifier cet abonnement : " + error.message);
+    } finally {
+        bouton.disabled = false;
     }
 }
 
